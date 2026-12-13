@@ -14,6 +14,7 @@
   --text: #232842; --muted: #7A819C;
   --good: #1E9E6A; --good-soft: #E3F5EC; --bad: #D6455D; --bad-soft: #FBE9ED;
   --off-bg: #EEF0F5; --off-text: #8A91AC;
+  --ss-bg: #FFF1CC; --ss-text: #94650A; --sss-bg: #FFE3D0; --sss-text: #C2410C;
   --font: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 10px;
   color-scheme: light;
@@ -26,6 +27,7 @@
     --text: #E6E8F5; --muted: #9AA1C0;
     --good: #3CC38C; --good-soft: #17352B; --bad: #F0647B; --bad-soft: #3A1E28;
     --off-bg: #1A1D32; --off-text: #7B83A6;
+    --ss-bg: #3D3314; --ss-text: #F5CB5C; --sss-bg: #45261A; --sss-text: #FF9F6E;
     color-scheme: dark;
   }
 }
@@ -36,6 +38,7 @@
   --text: #E6E8F5; --muted: #9AA1C0;
   --good: #3CC38C; --good-soft: #17352B; --bad: #F0647B; --bad-soft: #3A1E28;
   --off-bg: #1A1D32; --off-text: #7B83A6;
+  --ss-bg: #3D3314; --ss-text: #F5CB5C; --sss-bg: #45261A; --sss-text: #FF9F6E;
   color-scheme: dark;
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -128,12 +131,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .abar { grid-area: bar; height: 5px; border-radius: 3px; background: var(--off-bg); overflow: hidden; margin-top: 8px; }
 .abar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .2s; }
 .abar.noaxis { background: transparent; }
+.abar { position: relative; }
+.abar .tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--card); opacity: .9; }
 .abtns { grid-area: btns; display: flex; gap: 6px; }
 .step { min-width: 44px; height: 38px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .step:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .step[aria-disabled="true"] { color: var(--off-text); background: var(--off-bg); cursor: not-allowed; }
 .step[aria-disabled="true"]:hover { border-color: var(--line); color: var(--off-text); background: var(--off-bg); }
 .grade { display: inline-block; min-width: 22px; text-align: center; padding: 0 6px; border-radius: 5px; font-size: 12.5px; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
+.grade[data-g="SS"] { background: var(--ss-bg); color: var(--ss-text); }
+.grade[data-g="SSS"] { background: var(--sss-bg); color: var(--sss-text); }
+.grade[data-g="EX"] { background: linear-gradient(135deg, #6C5CE7, #E84393); color: #fff; }
+.grade[data-g="SS"], .grade[data-g="SSS"], .grade[data-g="EX"] { letter-spacing: .02em; }
 .afoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; padding: 4px 2px; }
 .aleft { font-size: 15px; }
 .aleft b { font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; margin: 0 2px; }
@@ -142,8 +151,19 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .sheet { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
 .sheet-name { margin: 0; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
 .sheet-sub { margin: 4px 0 18px; color: var(--muted); }
+.sheet-mid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px 24px; align-items: center; }
+.radar-wrap { margin: 0; text-align: center; }
+.radar { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+.radar-wrap figcaption { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.radar .rg { fill: none; stroke: var(--line); stroke-width: 1; }
+.radar .rg-out { stroke: var(--muted); stroke-opacity: .5; }
+.radar .rax { stroke: var(--line); stroke-width: 1; }
+.radar .rarea { fill: var(--accent); fill-opacity: .22; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.radar .rdot { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; }
+.radar .rn { fill: var(--muted); font-size: 11.5px; }
+.radar .rv { fill: var(--text); font-size: 13px; font-weight: 800; }
 .stats { margin: 0; display: grid; gap: 12px; }
-.stat { display: grid; grid-template-columns: 6em 28px minmax(0, 1fr) 3ch; align-items: center; gap: 12px; }
+.stat { display: grid; grid-template-columns: 6em 42px minmax(0, 1fr) 3ch; align-items: center; gap: 12px; }
 .stat dt { color: var(--muted); }
 .stat dd { margin: 0; }
 .stat .bar { height: 8px; border-radius: 4px; background: var(--off-bg); overflow: hidden; }
@@ -171,6 +191,10 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
 .dialog h3 { margin: 0 0 6px; font-size: 18px; }
 .dialog p { margin: 0 0 18px; color: var(--muted); }
 .dialog .row-btns { display: flex; justify-content: flex-end; gap: 10px; }
+.dialog.wide { width: min(560px, 100%); max-height: calc(100% - 8px); overflow-y: auto; }
+.dialog.wide p { margin-bottom: 12px; }
+.preview-img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 16px; -webkit-touch-callout: default; user-select: auto; }
+
 
 /* ---- 窄屏：角色卡变成顶部一排小标签 ---- */
 @media (max-width: 760px) {
@@ -194,9 +218,11 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   .abtns { justify-content: stretch; margin-top: 6px; }
   .abtns .step { flex: 1; height: 42px; }
   .foot { padding: 8px 16px; }
-  .stat { grid-template-columns: 5.6em 26px minmax(0, 1fr) 3ch; gap: 8px; }
+  .stat { grid-template-columns: 5.6em 40px minmax(0, 1fr) 3ch; gap: 8px; }
   .abar.noaxis { display: none; }
   .sheet { padding: 18px 16px; }
+  .sheet-mid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .radar { max-width: 280px; }
 }
 @media (max-width: 380px) {
   .opt { gap: 10px; padding: 10px; }
@@ -241,11 +267,10 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     </div>
   </div>
 </div>
-<script>
+<script id="ow-logic">
 /*
  * OverWorld REMAKE · 规则与流程（纯逻辑，不碰页面）
- * 和 Java 版的 CharacterBuilder 一一对应；界面只调用这里的接口。
- * 在浏览器里挂在 window.OW 上，在 Node 里 require 即可，方便跑穷举测试。
+ * 界面只调用这里的接口。浏览器里挂在 window.OW 上，Node 里 require 即可，方便跑穷举测试。
  */
 (function (root, factory) {
   var api = factory();
@@ -254,37 +279,68 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  // 规则版本：改了会影响角色卡结果的规则时加 1。分享列表的校验按这个版本核对。
+  var RULES_VERSION = 2;
+
   // ---------- 全局数值 ----------
   var Rules = {
     START_POINTS: 50,   // 开局属性点
     MAX_VALUE: 100,     // 每项属性数值上限
-    VALUE_PER_POINT: 1, // 1 点 = 数值 +1
     YEARS_PER_POINT: 5, // 1 点 = 最高寿命 +5 年
     MAX_TEXT_LENGTH: 20
   };
 
+  // 加点的价格随数值升高：数值低于 below 时，每 +1 数值要花 cost 点。越接近 100 越贵。
+  var COST_STEPS = [
+    { below: 60, cost: 1 },
+    { below: 80, cost: 2 },
+    { below: 90, cost: 3 },
+    { below: 101, cost: 5 }
+  ];
+  // 数值从 v 加到 v+1 要花多少点
+  function stepCost(v) {
+    for (var i = 0; i < COST_STEPS.length; i++) if (v < COST_STEPS[i].below) return COST_STEPS[i].cost;
+    return COST_STEPS[COST_STEPS.length - 1].cost;
+  }
+  // 数值从 from 加到 to 一共要花多少点（from <= to）
+  function costBetween(from, to) {
+    var sum = 0;
+    for (var v = from; v < to; v++) sum += stepCost(v);
+    return sum;
+  }
+  // 加点页顶部的说明，由上面的表生成：60 以下每 +1 要 1 点，60~79 要 2 点，…
+  function costHint() {
+    var out = [], low = 0;
+    COST_STEPS.forEach(function (st, i) {
+      if (i === 0) out.push(st.below + ' 以下每 +1 要 ' + st.cost + ' 点');
+      else if (i === COST_STEPS.length - 1) out.push(low + ' 以上要 ' + st.cost + ' 点');
+      else out.push(low + '~' + (st.below - 1) + ' 要 ' + st.cost + ' 点');
+      low = st.below;
+    });
+    return out.join('，');
+  }
+
   // ---------- 等级 ----------
-  // cost：选这个等级要花的点数（负数 = 返还）；base：起始数值
+  // 等级只是数值所在的区间。每个等级的数值范围（含两端）：
   var GRADES = ['N', 'D', 'C', 'B', 'A', 'S'];
-  var GRADE_DATA = {
-    N: { cost: -10, base: 10 },
-    D: { cost: 0, base: 20 },
-    C: { cost: 0, base: 30 },
-    B: { cost: 25, base: 50 },
-    A: { cost: 25, base: 60 },
-    S: { cost: 50, base: 90 }
+  var GRADE_RANGE = {
+    N: [0, 19], D: [20, 29], C: [30, 49], B: [50, 59], A: [60, 89], S: [90, 100]
   };
   function gradeIndex(g) { return GRADES.indexOf(g); }
   function gradeBelow(a, b) { return gradeIndex(a) < gradeIndex(b); }
-  function gradeMax(a, b) { return gradeIndex(a) >= gradeIndex(b) ? a : b; }
-  // 数值对应的等级：达到某个等级的起始数值就算那个等级（加点之后等级会跟着升）。
-  // N <20 / D 20~29 / C 30~49 / B 50~59 / A 60~89 / S 90 以上
+  // 数值对应的等级：达到某个等级的下限就算那个等级（加点之后等级会跟着升）。
+  // S 以上还有三个只用来显示的等级：95 起 SS，97.5 以上 SSS（数值是整数，所以是 98），99 起 EX。
+  // 它们不参与保底和随机档抽等级——S 档（90~100）里随机到的数值落在哪一段，就显示哪个等级。
+  var GRADE_LADDER = GRADES.map(function (g) { return [g, GRADE_RANGE[g][0]]; })
+    .concat([['SS', 95], ['SSS', 97.5], ['EX', 99]]);
   function gradeOfValue(v) {
-    for (var i = GRADES.length - 1; i > 0; i--) if (v >= GRADE_DATA[GRADES[i]].base) return GRADES[i];
-    return GRADES[0];
+    for (var i = GRADE_LADDER.length - 1; i > 0; i--) if (v >= GRADE_LADDER[i][1]) return GRADE_LADDER[i][0];
+    return GRADE_LADDER[0][0];
   }
+  // 在 [lo, hi] 里按 [0,1) 的随机数取一个整数
+  function pickInRange(range, r) { return range[0] + Math.floor(r * (range[1] - range[0] + 1)); }
 
-  // 随机等级的权重（百分比）：N 35 / D 20 / C 20 / B 15 / A 5 / S 5
+  // 随机档先抽等级：权重（百分比）N 35 / D 20 / C 20 / B 15 / A 5 / S 5
   var GRADE_WEIGHT = { N: 35, D: 20, C: 20, B: 15, A: 5, S: 5 };
   // [0,1) 的随机数换算成等级。有保底时只在"不低于保底"的等级里按原来的比例重新分配，
   // 例如保底 C：C 44% / B 33% / A 11% / S 11%，不会把低等级的概率全部堆到保底上。
@@ -346,31 +402,39 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   ];
 
   // ---------- 等级菜单的五个档位 ----------
-  // N、C-D、A-B、S、R(Random)。C-D 和 A-B 同价，所以分别得到较高的 C / A；D 和 B 只会从随机里出现。
+  // 每个固定档位都是"在一个数值范围里随机"；R(Random) 先抽等级再在该等级的范围里抽具体数值。
+  // delta：选了之后点数的变化（正数 = 返还）。
   var TIERS = [
-    { key: 'NONE', grade: 'N', label: 'N' },
-    { key: 'MID', grade: 'C', label: 'C-D' },
-    { key: 'HIGH', grade: 'A', label: 'A-B' },
-    { key: 'TOP', grade: 'S', label: 'S' },
-    { key: 'RANDOM', grade: null, label: 'R(Random)' }
+    { key: 'NONE', label: 'N', delta: 10, range: [0, 19] },
+    { key: 'MID', label: 'C-D', delta: 0, range: [20, 49] },
+    { key: 'HIGH', label: 'A-B', delta: -25, range: [50, 89] },
+    { key: 'TOP', label: 'S', delta: -50, range: [90, 100] },
+    { key: 'RANDOM', label: 'R(Random)', delta: 0, range: null }
   ];
-  function tierDelta(t) { return t.grade === null ? 0 : -GRADE_DATA[t.grade].cost; }
-  // N：只有没有保底的种族才能选。C-D：保底已经是 C 时不再列出（随机结果不低于 C，同价，选 C 只会更差）。
+  // N：只有没有保底的种族才能选。C-D：保底已经是 C 时不再列出（范围里有低于保底的数值，R 同价且不低于保底）。
   function tierAvailable(t, min) {
     if (t.key === 'NONE') return min === 'N';
     if (t.key === 'MID') return gradeBelow(min, 'C');
     return true;
   }
+  function rangeText(r) { return r[0] + '~' + r[1]; }
   function tierDetail(t, min) {
     switch (t.key) {
-      case 'NONE': return '没有这项天赋 · 数值 ' + GRADE_DATA.N.base + '，返还属性点';
-      case 'MID': return '普通水平 · 等级 C · 数值 ' + GRADE_DATA.C.base;
-      case 'HIGH': return '相当出色 · 等级 A · 数值 ' + GRADE_DATA.A.base;
-      case 'TOP': return '顶级天赋 · 等级 S · 数值 ' + GRADE_DATA.S.base;
-      default: return '交给命运：随机等级' + (min === 'N' ? '' : '，不低于 ' + min) + '，不花也不返还点数';
+      case 'NONE': return '没有这项天赋 · 数值 ' + rangeText(t.range) + ' 随机，返还属性点';
+      case 'MID': return '普通水平 · 数值 ' + rangeText(t.range) + ' 随机';
+      case 'HIGH': return '相当出色 · 数值 ' + rangeText(t.range) + ' 随机';
+      case 'TOP': return '顶级天赋 · 数值 ' + rangeText(t.range) + ' 随机，运气好能到 SS / SSS / EX';
+      default:
+        return '交给命运：随机 ' + GRADE_RANGE[min][0] + '~' + Rules.MAX_VALUE + ' 的数值，越高越少见' +
+          (min === 'N' ? '' : '，不低于 ' + min) + '，不花也不返还点数';
     }
   }
   function tiersFor(min) { return TIERS.filter(function (t) { return tierAvailable(t, min); }); }
+  // 选定档位后的起始数值。r1 决定随机档抽到哪个等级，r2 决定在范围里的具体数值。
+  function rollStart(t, min, r1, r2) {
+    if (t.range) return pickInRange(t.range, r2);
+    return pickInRange(GRADE_RANGE[gradeFromRoll(r1, min)], r2);
+  }
 
   // ---------- 步骤 ----------
   var STEPS = ['NAME', 'SPECIES', 'SUBSPECIES', 'GENDER', 'MAGIC', 'BODY', 'IQ', 'LUCK', 'ALLOCATE', 'DONE'];
@@ -413,22 +477,24 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   // 随机数在创建时就按种子定好：撤销后重新选 R 结果不变，想重抽只能新建一个 Builder。
   function Builder(seed) {
     if (seed === undefined) seed = randomSeed();
+    this.seed = seed;
     var rand = makeRandom(seed);
     this.rolls = {};
-    for (var i = 0; i < STEPS.length; i++) this.rolls[STEPS[i]] = rand();
+    for (var i = 0; i < STEPS.length; i++) this.rolls[STEPS[i]] = [rand(), rand()];   // 每一步预先抽好两个 [0,1)
     this.history = [];
     this.state = {
       name: null, species: null, subSpecies: null, gender: null,
-      grades: {}, extra: { MAGIC: 0, BODY: 0, IQ: 0, LUCK: 0 }, extraAge: 0,
-      finished: false, points: Rules.START_POINTS
+      start: {}, extra: { MAGIC: 0, BODY: 0, IQ: 0, LUCK: 0 }, extraAge: 0,
+      finished: false, points: Rules.START_POINTS,
+      log: []   // 走到现在的文字输入和菜单选择（用于导出可重放的操作记录）
     };
   }
 
   function copyState(s) {
     return {
       name: s.name, species: s.species, subSpecies: s.subSpecies, gender: s.gender,
-      grades: Object.assign({}, s.grades), extra: Object.assign({}, s.extra),
-      extraAge: s.extraAge, finished: s.finished, points: s.points
+      start: Object.assign({}, s.start), extra: Object.assign({}, s.extra),
+      extraAge: s.extraAge, finished: s.finished, points: s.points, log: s.log.slice()
     };
   }
 
@@ -441,7 +507,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     if (SPECIES[s.species].sub && s.subSpecies === null) return 'SUBSPECIES';
     if (s.gender === null) return 'GENDER';
     for (var i = 0; i < ATTRIBUTES.length; i++) {
-      if (!s.grades[ATTRIBUTES[i].key]) return ATTRIBUTES[i].key;
+      if (s.start[ATTRIBUTES[i].key] === undefined) return ATTRIBUTES[i].key;
     }
     return s.finished ? 'DONE' : 'ALLOCATE';
   };
@@ -466,8 +532,8 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     var step = this.current();
     if (STEP_KIND[step] === 'text') return '最多 ' + Rules.MAX_TEXT_LENGTH + ' 个字符';
     if (step === 'ALLOCATE') {
-      return '每点：数值 +' + Rules.VALUE_PER_POINT + ' / 寿命 +' + Rules.YEARS_PER_POINT +
-        ' 年（数值上限 ' + Rules.MAX_VALUE + '）。可以一点不加，直接完成';
+      return '数值越高越贵：' + costHint() + '（上限 ' + Rules.MAX_VALUE + '）。最高寿命每点 +' +
+        Rules.YEARS_PER_POINT + ' 年。可以一点不加，直接完成';
     }
     var attr = attrOfStep(step);
     if (attr) {
@@ -491,7 +557,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
       GENDERS.forEach(function (g) { list.push(make(g.label, g.description, g.points, false)); });
     } else if (attrOfStep(step)) {
       var min = SPECIES[this.state.species].min[step];
-      tiersFor(min).forEach(function (t) { list.push(make(t.label, tierDetail(t, min), tierDelta(t), t.grade === null)); });
+      tiersFor(min).forEach(function (t) { list.push(make(t.label, tierDetail(t, min), t.delta, t.range === null)); });
     }
     list.forEach(function (c) { c.tag = choiceTag(c); });
     return list;
@@ -512,9 +578,11 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
       var attr = attrOfStep(step);
       var min = SPECIES[s.species].min[attr.key];
       var tier = tiersFor(min)[index];
-      s.grades[attr.key] = tier.grade === null ? gradeFromRoll(this.rolls[step], min) : tier.grade;
+      var roll = this.rolls[step];
+      s.start[attr.key] = rollStart(tier, min, roll[0], roll[1]);
     }
     s.points += choices[index].delta;
+    s.log.push(['c', index]);
     this.history.push(before);
     return true;
   };
@@ -528,15 +596,17 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     if (text.length > Rules.MAX_TEXT_LENGTH) return '最多 ' + Rules.MAX_TEXT_LENGTH + ' 个字符';
     this.history.push(copyState(this.state));
     if (step === 'NAME') this.state.name = text; else this.state.subSpecies = text;
+    this.state.log.push(['t', text]);
     return null;
   };
 
   // ---------- 加点 ----------
+  // 属性行：加的是"数值"，花的点数随数值升高而变多；最高寿命行：加的是"点数"，每点固定换 5 年。
   P.extraOf = function (index) {
     return index === AGE_SLOT ? this.state.extraAge : this.state.extra[ATTRIBUTES[index].key];
   };
   P.valueOf = function (attrKey) {
-    return GRADE_DATA[this.state.grades[attrKey]].base + this.state.extra[attrKey] * Rules.VALUE_PER_POINT;
+    return this.state.start[attrKey] + this.state.extra[attrKey];
   };
 
   // 现在的等级：由当前数值决定（选的档位只决定起始数值）
@@ -546,34 +616,44 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     if (this.current() !== 'ALLOCATE') return [];
     var self = this;
     var list = ATTRIBUTES.map(function (a, i) {
+      var value = self.valueOf(a.key), start = self.state.start[a.key];
       return {
-        label: a.shortName, grade: self.gradeOf(a.key), value: self.valueOf(a.key),
-        extra: self.extraOf(i), unit: '每点 +' + Rules.VALUE_PER_POINT, isAge: false
+        label: a.shortName, grade: gradeOfValue(value), value: value, start: start, extra: self.extraOf(i),
+        spent: costBetween(start, value),                                  // 这一项已经花了多少点
+        nextCost: value < Rules.MAX_VALUE ? stepCost(value) : null,        // 再 +1 要花多少点（到顶为 null）
+        isAge: false
       };
     });
     list.push({
-      label: '最高寿命', grade: null, value: this.maxAge(), extra: this.state.extraAge,
-      unit: '每点 +' + Rules.YEARS_PER_POINT + ' 年', isAge: true
+      label: '最高寿命', grade: null, value: this.maxAge(), start: null, extra: this.state.extraAge,
+      spent: this.state.extraAge, nextCost: 1, isAge: true
     });
     return list;
   };
 
-  P.canAdjust = function (index, delta) {
-    if (this.current() !== 'ALLOCATE' || delta === 0 || !(index >= 0 && index <= AGE_SLOT)) return false;
-    if (this.extraOf(index) + delta < 0 || delta > this.state.points) return false;
-    if (index < AGE_SLOT) {
-      var key = ATTRIBUTES[index].key;
-      if (this.valueOf(key) + delta * Rules.VALUE_PER_POINT > Rules.MAX_VALUE) return false;
-    }
-    return true;
+  // 往第 index 行调整 delta 要花多少点：正数 = 要花，负数 = 会返还；不合法时返回 null。
+  // 属性行的 delta 是数值（+5 = 数值 +5），寿命行的 delta 是点数。
+  P.costOf = function (index, delta) {
+    if (this.current() !== 'ALLOCATE' || delta === 0 || !(index >= 0 && index <= AGE_SLOT)) return null;
+    if (this.extraOf(index) + delta < 0) return null;
+    if (index === AGE_SLOT) return delta;
+    var cur = this.valueOf(ATTRIBUTES[index].key);
+    if (cur + delta > Rules.MAX_VALUE) return null;
+    return delta > 0 ? costBetween(cur, cur + delta) : -costBetween(cur + delta, cur);
   };
 
-  // 往第 index 行加 delta 个点（负数 = 收回）。不合法时什么都不做并返回 false。
+  P.canAdjust = function (index, delta) {
+    var cost = this.costOf(index, delta);
+    return cost !== null && cost <= this.state.points;
+  };
+
+  // 往第 index 行加 delta（负数 = 收回）。点数不够、超过上限、收回得比加的还多时什么都不做并返回 false。
   P.adjust = function (index, delta) {
     if (!this.canAdjust(index, delta)) return false;
+    var cost = this.costOf(index, delta);
     if (index === AGE_SLOT) this.state.extraAge += delta;
     else this.state.extra[ATTRIBUTES[index].key] += delta;
-    this.state.points -= delta;
+    this.state.points -= cost;
     return true;
   };
 
@@ -594,7 +674,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   P.maxAge = function () {
     var s = this.state;
     if (s.species === null) return 0;
-    var age = speciesMaxAge(SPECIES[s.species], this.rolls.SPECIES);
+    var age = speciesMaxAge(SPECIES[s.species], this.rolls.SPECIES[0]);
     if (s.gender !== null) age += GENDERS[s.gender].bonusAge;
     return age + s.extraAge * Rules.YEARS_PER_POINT;
   };
@@ -620,6 +700,17 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     };
   };
 
+  // 导出能走到当前状态的最短操作记录：[['t','名字'],['c',2],…,['a',0,12],['f']]。
+  // 撤销过的步骤不在里面；加点只留每一项的净增量。配合同一个种子，OW.replay 能得到完全一样的角色。
+  P.exportOps = function () {
+    var s = this.state;
+    var ops = s.log.map(function (o) { return o.slice(); });
+    ATTRIBUTES.forEach(function (a, i) { if (s.extra[a.key] !== 0) ops.push(['a', i, s.extra[a.key]]); });
+    if (s.extraAge !== 0) ops.push(['a', AGE_SLOT, s.extraAge]);
+    if (s.finished) ops.push(['f']);
+    return ops;
+  };
+
   // 侧边角色卡的各行
   P.overview = function () {
     var s = this.state;
@@ -635,7 +726,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     rows.push({ label: '性别', value: s.gender === null ? null : GENDERS[s.gender].label, current: step === 'GENDER' });
     for (var i = 0; i < ATTRIBUTES.length; i++) {
       var a = ATTRIBUTES[i];
-      var picked = s.grades[a.key];
+      var picked = s.start[a.key] !== undefined;
       rows.push({ label: a.shortName, value: picked ? this.gradeOf(a.key) + ' · ' + this.valueOf(a.key) : null, current: step === a.key });
     }
     rows.push({
@@ -644,12 +735,40 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     return rows;
   };
 
+  // 用种子和操作记录重新走一遍。格式不对、或者任何一步不合规则都返回 {ok:false, error}。
+  function replay(seed, ops) {
+    function fail(msg) { return { ok: false, error: msg }; }
+    if (typeof seed !== 'number' || !Number.isInteger(seed) || seed < 0 || seed > 4294967295) return fail('种子不对');
+    if (!Array.isArray(ops) || ops.length > 200) return fail('操作记录不对');
+    var b = new Builder(seed);
+    for (var i = 0; i < ops.length; i++) {
+      var op = ops[i];
+      if (!Array.isArray(op) || typeof op[0] !== 'string') return fail('第 ' + (i + 1) + ' 步格式不对');
+      var ok = false;
+      if (op[0] === 't') ok = op.length === 2 && typeof op[1] === 'string' && b.submitText(op[1]) === null;
+      else if (op[0] === 'c') ok = op.length === 2 && Number.isInteger(op[1]) && b.choose(op[1]);
+      else if (op[0] === 'a') ok = op.length === 3 && Number.isInteger(op[1]) && Number.isInteger(op[2]) && op[2] > 0 && b.adjust(op[1], op[2]);
+      else if (op[0] === 'f') ok = op.length === 1 && b.finish();
+      if (!ok) return fail('第 ' + (i + 1) + ' 步不符合规则');
+    }
+    return { ok: true, builder: b };
+  }
+
+  // 分享用的角色卡摘要（来自 builder.sheet()）：名字、种族、子种族、性别、四项 [等级, 数值]、寿命、剩余点数
+  function cardOf(sh) {
+    return {
+      name: sh.name, species: sh.species, sub: sh.subSpecies, gender: sh.gender,
+      attrs: sh.attrs.map(function (a) { return [a.grade, a.value]; }), age: sh.maxAge, left: sh.pointsLeft
+    };
+  }
+
   return {
-    Rules: Rules, GRADES: GRADES, GRADE_DATA: GRADE_DATA, ATTRIBUTES: ATTRIBUTES, SPECIES: SPECIES,
-    GENDERS: GENDERS, TIERS: TIERS, STEPS: STEPS, AGE_SLOT: AGE_SLOT,
-    gradeFromRoll: gradeFromRoll, gradeOfValue: gradeOfValue, gradeMax: gradeMax, gradeBelow: gradeBelow, tiersFor: tiersFor,
-    speciesDescribe: speciesDescribe, speciesMaxAge: speciesMaxAge, makeRandom: makeRandom, randomSeed: randomSeed,
-    Builder: Builder
+    RULES_VERSION: RULES_VERSION, replay: replay, cardOf: cardOf, Rules: Rules, COST_STEPS: COST_STEPS, GRADES: GRADES, GRADE_LADDER: GRADE_LADDER, GRADE_RANGE: GRADE_RANGE, ATTRIBUTES: ATTRIBUTES,
+    SPECIES: SPECIES, GENDERS: GENDERS, TIERS: TIERS, STEPS: STEPS, AGE_SLOT: AGE_SLOT,
+    stepCost: stepCost, costBetween: costBetween, costHint: costHint,
+    gradeFromRoll: gradeFromRoll, gradeOfValue: gradeOfValue, gradeBelow: gradeBelow, pickInRange: pickInRange,
+    tiersFor: tiersFor, speciesDescribe: speciesDescribe, speciesMaxAge: speciesMaxAge,
+    makeRandom: makeRandom, randomSeed: randomSeed, Builder: Builder
   };
 });
 </script>
@@ -681,6 +800,45 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   }
   function $(id) { return document.getElementById(id); }
   function minus(n) { return '−' + n; }
+  // 四维图（SVG）：魔力在上、体质在右、智力在下、运气在左；0~100 线性，网格每 25 一圈
+  function svgEl(tag, attrs, text) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  var RADAR_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  function radarSvg(attrs) {
+    var cx = 130, cy = 130, R = 66;
+    var root = svgEl('svg', {
+      viewBox: '0 0 260 248', 'class': 'radar', role: 'img',
+      'aria-label': '能力四维图：' + attrs.map(function (a) { return a.label + ' ' + a.grade + ' ' + a.value; }).join('，')
+    });
+    function pt(i, f) { return [cx + RADAR_DIRS[i][0] * R * f, cy + RADAR_DIRS[i][1] * R * f]; }
+    [0.25, 0.5, 0.75, 1].forEach(function (f) {
+      root.appendChild(svgEl('polygon', { points: RADAR_DIRS.map(function (d, i) { return pt(i, f).join(','); }).join(' '), 'class': f === 1 ? 'rg rg-out' : 'rg' }));
+    });
+    RADAR_DIRS.forEach(function (d, i) { var p = pt(i, 1); root.appendChild(svgEl('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], 'class': 'rax' })); });
+    var pts = attrs.map(function (a, i) { return pt(i, Math.max(0, Math.min(Rules.MAX_VALUE, a.value)) / Rules.MAX_VALUE); });
+    root.appendChild(svgEl('polygon', { points: pts.join(' '), 'class': 'rarea' }));
+    pts.forEach(function (p) { root.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 3.5, 'class': 'rdot' })); });
+    // 文字：名字 + "等级 数值"
+    var spots = [
+      { x: cx, ny: cy - R - 26, vy: cy - R - 10, anchor: 'middle' },
+      { x: cx + R + 10, ny: cy - 2, vy: cy + 14, anchor: 'start' },
+      { x: cx, ny: cy + R + 22, vy: cy + R + 38, anchor: 'middle' },
+      { x: cx - R - 10, ny: cy - 2, vy: cy + 14, anchor: 'end' }
+    ];
+    attrs.forEach(function (a, i) {
+      var s = spots[i];
+      root.appendChild(svgEl('text', { x: s.x, y: s.ny, 'text-anchor': s.anchor, 'class': 'rn' }, a.label));
+      root.appendChild(svgEl('text', { x: s.x, y: s.vy, 'text-anchor': s.anchor, 'class': 'rv' }, a.grade + ' ' + a.value));
+    });
+    return root;
+  }
+
+  // 等级徽章：SS / SSS / EX 有各自的颜色（样式按 data-g 区分）
+  function gradeBadge(g) { return h('span', { class: 'grade', 'data-g': g, text: g }); }
 
   // ---------- 会话：种子 + 操作记录。重放同样的操作得到同样的状态（用于发布新版本时保留进度）----------
   var builder, session, lastStep = null, claudeDl = null, inArtifact = false;
@@ -788,28 +946,44 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     var slots = builder.slots();
     var rows = h('div', { class: 'alloc' });
     slots.forEach(function (s, i) {
-      var detail = (s.grade ? '等级 ' + s.grade + ' · ' : '') + s.unit + (s.extra > 0 ? ' · 已加 ' + s.extra + ' 点' : '');
-      var btns = h('div', { class: 'abtns', role: 'group', 'aria-label': s.label + ' 加减点数' });
+      var detail;
+      if (s.isAge) {
+        detail = '每点 +' + Rules.YEARS_PER_POINT + ' 年' + (s.extra > 0 ? ' · 已加 ' + s.extra + ' 点' : '');
+      } else {
+        detail = '等级 ' + s.grade + ' · 起始 ' + s.start + (s.spent > 0 ? ' · 已花 ' + s.spent + ' 点' : '') +
+          (s.nextCost === null ? ' · 已到上限' : ' · 再 +1 要 ' + s.nextCost + ' 点');
+      }
+      var btns = h('div', { class: 'abtns', role: 'group', 'aria-label': s.label + (s.isAge ? ' 加减点数' : ' 加减数值') });
       [-5, -1, 1, 5].forEach(function (d) {
         var ok = builder.canAdjust(i, d);
+        var price = builder.costOf(i, d);
+        var tip = price === null ? '' : price > 0 ? '需要 ' + price + ' 点' : '返还 ' + (-price) + ' 点';
+        var unit = s.isAge ? '点（' + (Math.abs(d) * Rules.YEARS_PER_POINT) + ' 年）' : '数值';
         btns.appendChild(h('button', {
-          type: 'button', class: 'step', 'data-k': i + ':' + d, 'aria-disabled': ok ? null : 'true',
-          'aria-label': (d > 0 ? '加 ' : '减 ') + Math.abs(d) + ' 点 ' + s.label, text: d > 0 ? '+' + d : minus(-d),
-          onclick: function () { adjust(i, d); }
+          type: 'button', class: 'step', 'data-k': i + ':' + d, 'aria-disabled': ok ? null : 'true', title: tip,
+          'aria-label': (d > 0 ? '加 ' : '减 ') + Math.abs(d) + ' ' + unit + ' ' + s.label + (tip ? '，' + tip : ''),
+          text: d > 0 ? '+' + d : minus(-d), onclick: function () { adjust(i, d); }
         }));
       });
+      var bar;
+      if (s.isAge) {
+        bar = h('div', { class: 'abar noaxis' });
+      } else {
+        bar = h('div', { class: 'abar', role: 'presentation' }, h('i'));
+        bar.firstChild.style.width = Math.min(100, s.value / Rules.MAX_VALUE * 100) + '%';
+        OW.COST_STEPS.slice(0, -1).forEach(function (st) {      // 价格变贵的位置做个刻度：60 / 80 / 90
+          var tick = h('span', { class: 'tick', 'aria-hidden': 'true' });
+          tick.style.left = st.below / Rules.MAX_VALUE * 100 + '%';
+          bar.appendChild(tick);
+        });
+      }
       rows.appendChild(h('div', { class: 'arow' },
         h('div', { class: 'aname' },
           h('span', { class: 'alabel', text: s.label }),
-          s.grade ? h('span', { class: 'grade', text: s.grade }) : null,
+          s.grade ? gradeBadge(s.grade) : null,
           h('span', { class: 'adetail', text: detail })),
         h('div', { class: 'avalue' + (s.extra > 0 ? ' changed' : '') }, String(s.value), s.isAge ? h('small', { text: '年' }) : null),
-        s.isAge ? h('div', { class: 'abar noaxis' }) : (function () {
-          var bar = h('div', { class: 'abar', role: 'presentation' }, h('i'));
-          bar.firstChild.style.width = Math.min(100, s.value / Rules.MAX_VALUE * 100) + '%';
-          return bar;
-        })(),
-        btns));
+        bar, btns));
     });
     var foot = h('div', { class: 'afoot' },
       h('div', { class: 'aleft' }, '还剩', h('b', { text: builder.points() }), '点可以分配'),
@@ -825,19 +999,22 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
       bar.firstChild.style.width = Math.min(100, a.value / Rules.MAX_VALUE * 100) + '%';
       stats.appendChild(h('div', { class: 'stat' },
         h('dt', { text: a.label }),
-        h('dd', {}, h('span', { class: 'grade', text: a.grade })),
+        h('dd', {}, gradeBadge(a.grade)),
         h('dd', {}, bar),
         h('dd', { class: 'val', text: a.value })));
     });
     var card = h('article', { class: 'sheet', 'aria-label': '角色卡' },
       h('h3', { class: 'sheet-name', text: sh.name }),
       h('p', { class: 'sheet-sub', text: sh.species + (sh.subSpecies ? '（' + sh.subSpecies + '）' : '') + ' · ' + sh.gender }),
-      stats,
+      h('div', { class: 'sheet-mid' },
+        stats,
+        h('figure', { class: 'radar-wrap' }, radarSvg(sh.attrs), h('figcaption', { text: '能力四维图' }))),
       h('div', { class: 'sheet-foot' },
         h('div', { class: 'big' }, h('span', { text: '当前最高寿命' }), h('b', {}, String(sh.maxAge), h('small', { text: '年' }))),
         h('div', { class: 'big' }, h('span', { text: '剩余属性点' }), h('b', { text: sh.pointsLeft }))));
     var actions = h('div', { class: 'sheet-actions' },
       h('button', { type: 'button', class: 'btn primary', text: '复制角色卡', onclick: copySheet }),
+      h('button', { type: 'button', class: 'btn', id: 'save-img', text: '保存图片', onclick: saveImage }),
       (!inArtifact || claudeDl) ? h('button', { type: 'button', class: 'btn', text: '保存为文本', onclick: saveSheet }) : null);
     var plain = h('details', { class: 'plain' }, h('summary', { text: '纯文本版本（复制失败时可以从这里选中）' }), h('pre', { text: sh.text }));
     return [heading('你的角色卡', '定制完成，转生愉快！可以复制或保存下来'), card, actions, plain];
@@ -888,10 +1065,13 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   function adjust(i, d) {
     if (!builder.canAdjust(i, d)) {
       var s = builder.slots()[i];
+      var price = builder.costOf(i, d);
       var why;
-      if (d > 0 && d > builder.points()) why = '剩余点数不够';
-      else if (d > 0 && !s.isAge) why = s.label + '的数值上限是 ' + Rules.MAX_VALUE;
-      else if (d < 0) why = s.label + '没有加过那么多点';
+      if (price === null) {
+        why = d > 0 ? s.label + '的数值上限是 ' + Rules.MAX_VALUE : s.label + '没有加过那么多';
+      } else if (price > builder.points()) {
+        why = s.isAge ? '剩余点数不够' : '+' + d + ' 数值要 ' + price + ' 点，你只剩 ' + builder.points() + ' 点';
+      }
       flash(why || '不能这样调整', 'err');
       return;
     }
@@ -954,6 +1134,201 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     } else if (legacyCopy(text)) flash('已复制到剪贴板', 'ok');
     else fail();
   }
+  // ---------- 角色卡图片 ----------
+  var FONT = '"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei",system-ui,sans-serif';
+
+  function roundRect(ctx, x, y, w, h2, r, tl, tr, br, bl) {
+    var rt = tl === false ? 0 : r, rr = tr === false ? 0 : r, rb = br === false ? 0 : r, rl = bl === false ? 0 : r;
+    ctx.beginPath();
+    ctx.moveTo(x + rt, y);
+    ctx.lineTo(x + w - rr, y); ctx.arcTo(x + w, y, x + w, y + rr, rr);
+    ctx.lineTo(x + w, y + h2 - rb); ctx.arcTo(x + w, y + h2, x + w - rb, y + h2, rb);
+    ctx.lineTo(x + rl, y + h2); ctx.arcTo(x, y + h2, x, y + h2 - rl, rl);
+    ctx.lineTo(x, y + rt); ctx.arcTo(x, y, x + rt, y, rt);
+    ctx.closePath();
+  }
+
+  // 在画布上画四维图（和页面上的 SVG 同一个布局）
+  function drawRadar(ctx, cx, cy, R, attrs, C) {
+    function pt(i, f) { return [cx + RADAR_DIRS[i][0] * R * f, cy + RADAR_DIRS[i][1] * R * f]; }
+    function diamond(f) {
+      ctx.beginPath();
+      RADAR_DIRS.forEach(function (d, i) { var p = pt(i, f); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.closePath();
+    }
+    ctx.lineJoin = 'round';
+    [0.25, 0.5, 0.75, 1].forEach(function (f) { diamond(f); ctx.strokeStyle = f === 1 ? '#B8BED3' : C.line; ctx.lineWidth = 1.5; ctx.stroke(); });
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    RADAR_DIRS.forEach(function (d, i) { var p = pt(i, 1); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
+    var pts = attrs.map(function (a, i) { return pt(i, Math.max(0, Math.min(Rules.MAX_VALUE, a.value)) / Rules.MAX_VALUE); });
+    ctx.beginPath();
+    pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(108, 92, 231, 0.22)'; ctx.fill();
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5; ctx.stroke();
+    pts.forEach(function (p) {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, Math.PI * 2);
+      ctx.fillStyle = C.accent; ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.5; ctx.stroke();
+    });
+    // 文字：名字 + "等级 数值"
+    var gap = 16;
+    var spots = [
+      { x: cx, ny: cy - R - 42, vy: cy - R - 14, align: 'center' },
+      { x: cx + R + gap, ny: cy - 6, vy: cy + 28, align: 'left' },
+      { x: cx, ny: cy + R + 38, vy: cy + R + 70, align: 'center' },
+      { x: cx - R - gap, ny: cy - 6, vy: cy + 28, align: 'right' }
+    ];
+    attrs.forEach(function (a, i) {
+      var s = spots[i];
+      ctx.textAlign = s.align;
+      ctx.fillStyle = C.muted; ctx.font = '500 22px ' + FONT; ctx.fillText(a.label, s.x, s.ny);
+      ctx.fillStyle = C.text; ctx.font = '800 28px ' + FONT; ctx.fillText(a.grade + ' ' + a.value, s.x, s.vy);
+    });
+  }
+
+  // 把角色卡画成一张 PNG（固定用浅色，不跟随深色模式）。返回 Promise<Blob>。
+  function sheetToPng(sh) {
+    var W = 900, PAD = 60, TOP = 28, SCALE = 2;
+    var attrTop = 300, rowH = 66, radarH = 404, H = attrTop + rowH * 4 + 200 + radarH;
+    var cv = document.createElement('canvas');
+    cv.width = W * SCALE; cv.height = H * SCALE;
+    var ctx = cv.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+    var C = { bg: '#EEF0F6', card: '#FFFFFF', line: '#DCE0EC', ink: '#1F2540', inkText: '#B9BEDA', accent: '#6C5CE7',
+      soft: '#F0EDFE', text: '#232842', muted: '#7A819C', track: '#EEF0F5' };
+
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+    // 卡片
+    roundRect(ctx, TOP, TOP, W - TOP * 2, H - TOP * 2, 22);
+    ctx.fillStyle = C.card; ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; ctx.stroke();
+    // 顶栏
+    roundRect(ctx, TOP, TOP, W - TOP * 2, 92, 22, true, true, false, false);
+    ctx.fillStyle = C.ink; ctx.fill();
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px ' + FONT; ctx.textAlign = 'left';
+    ctx.fillText('OverWorld', PAD, TOP + 58);
+    var w1 = ctx.measureText('OverWorld').width;
+    ctx.fillStyle = C.inkText; ctx.font = '500 14px ' + FONT;
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '4px';
+    ctx.fillText('REMAKE', PAD + w1 + 12, TOP + 58);
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+    ctx.textAlign = 'right'; ctx.font = '500 20px ' + FONT;
+    ctx.fillText('角色卡', W - PAD, TOP + 56);
+
+    // 名字（太长就缩小字号）
+    ctx.textAlign = 'left'; ctx.fillStyle = C.text;
+    var size = 54;
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    while (ctx.measureText(sh.name).width > W - PAD * 2 && size > 26) { size -= 2; ctx.font = '800 ' + size + 'px ' + FONT; }
+    ctx.fillText(sh.name, PAD, TOP + 190);
+    ctx.fillStyle = C.muted; ctx.font = '500 26px ' + FONT;
+    ctx.fillText(sh.species + (sh.subSpecies ? '（' + sh.subSpecies + '）' : '') + ' · ' + sh.gender, PAD, TOP + 236);
+
+    // 四项属性
+    sh.attrs.forEach(function (a, i) {
+      var y = TOP + attrTop - 20 + i * rowH + 20;
+      ctx.textAlign = 'left'; ctx.fillStyle = C.muted; ctx.font = '500 26px ' + FONT;
+      ctx.fillText(a.label, PAD, y + 9);
+      // 等级徽章
+      var long = a.grade.length > 1, bw0 = a.grade.length === 1 ? 44 : a.grade.length === 2 ? 52 : 62;
+      roundRect(ctx, 250, y - 17, bw0, 34, 8);
+      if (a.grade === 'EX') { var gr = ctx.createLinearGradient(250, y - 17, 250 + bw0, y + 17); gr.addColorStop(0, '#6C5CE7'); gr.addColorStop(1, '#E84393'); ctx.fillStyle = gr; }
+      else ctx.fillStyle = a.grade === 'SS' ? '#FFF1CC' : a.grade === 'SSS' ? '#FFE3D0' : C.soft;
+      ctx.fill();
+      ctx.fillStyle = a.grade === 'EX' ? '#FFFFFF' : a.grade === 'SS' ? '#94650A' : a.grade === 'SSS' ? '#C2410C' : C.accent;
+      ctx.font = '800 ' + (long ? 20 : 22) + 'px ' + FONT; ctx.textAlign = 'center';
+      ctx.fillText(a.grade, 250 + bw0 / 2, y + 7);
+      // 进度条
+      var bx = 320, bw = W - PAD - 100 - bx;
+      roundRect(ctx, bx, y - 7, bw, 14, 7); ctx.fillStyle = C.track; ctx.fill();
+      var fw = Math.max(14, bw * Math.min(100, a.value) / Rules.MAX_VALUE);
+      roundRect(ctx, bx, y - 7, fw, 14, 7); ctx.fillStyle = C.accent; ctx.fill();
+      // 数值
+      ctx.textAlign = 'right'; ctx.fillStyle = C.text; ctx.font = '800 34px ' + FONT;
+      ctx.fillText(String(a.value), W - PAD, y + 12);
+    });
+
+    // 四维图
+    var rt = TOP + attrTop + rowH * 4 - 10;
+    function dashed(y) {
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    dashed(rt);
+    ctx.textAlign = 'left'; ctx.fillStyle = C.muted; ctx.font = '500 20px ' + FONT; ctx.fillText('能力四维图', PAD, rt + 40);
+    drawRadar(ctx, W / 2, rt + 192, 108, sh.attrs, C);
+
+    // 分隔线 + 底部两个大数字
+    var fy = rt + radarH;
+    dashed(fy);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.muted; ctx.font = '500 20px ' + FONT; ctx.fillText('当前最高寿命', PAD, fy + 44);
+    ctx.fillStyle = C.text; ctx.font = '800 56px ' + FONT;
+    var ageText = String(sh.maxAge);
+    ctx.fillText(ageText, PAD, fy + 104);
+    var aw = ctx.measureText(ageText).width;
+    ctx.fillStyle = C.muted; ctx.font = '500 22px ' + FONT; ctx.fillText('年', PAD + aw + 8, fy + 104);
+    ctx.fillStyle = C.muted; ctx.font = '500 20px ' + FONT; ctx.fillText('剩余属性点', 380, fy + 44);
+    ctx.fillStyle = C.text; ctx.font = '800 56px ' + FONT; ctx.fillText(String(sh.pointsLeft), 380, fy + 104);
+
+    return new Promise(function (resolve, reject) {
+      if (!cv.toBlob) { reject(new Error('toBlob')); return; }
+      cv.toBlob(function (b) { b ? resolve(b) : reject(new Error('empty')); }, 'image/png');
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = h('a', { href: url, download: filename });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  // 图片预览：手机上长按图片就能保存（微信等内置浏览器里下载按钮不一定有效）
+  function showImagePreview(blob, filename, canDownload) {
+    var url = URL.createObjectURL(blob);
+    var scrim = h('div', { class: 'scrim', role: 'presentation' });
+    function close() { scrim.remove(); URL.revokeObjectURL(url); document.removeEventListener('keydown', onKey, true); }
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }
+    var img = h('img', { src: url, alt: '角色卡图片', class: 'preview-img' });
+    var closeBtn = h('button', { type: 'button', class: 'btn', text: '关闭', onclick: close });
+    var box = h('div', { class: 'dialog wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': '角色卡图片' },
+      h('h3', { text: '角色卡图片' }),
+      h('p', { text: canDownload ? '电脑上点“下载”；手机上长按图片选择保存。' : '长按图片（电脑上右键）选择保存。' }),
+      img,
+      h('div', { class: 'row-btns' }, canDownload ? h('button', { type: 'button', class: 'btn primary', text: '下载', onclick: function () { downloadBlob(blob, filename); } }) : null, closeBtn));
+    scrim.appendChild(box);
+    scrim.addEventListener('click', function (e) { if (e.target === scrim) close(); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(scrim);
+    closeBtn.focus();
+  }
+
+  function saveImage() {
+    var sh = builder.sheet();
+    var filename = '角色卡-' + sh.name.replace(/[\\\/:*?"<>|]/g, '_') + '.png';
+    flash('正在生成图片…');
+    sheetToPng(sh).then(function (blob) {
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      if (claudeDl) {
+        claudeDl.save({ filename: filename, data: blob }).then(function () { flash('已保存为 ' + filename, 'ok'); }, function (e) {
+          if (e && e.code === 'declined') { flash(''); return; }
+          flash('');
+          showImagePreview(blob, filename, false);
+        });
+      } else if (inArtifact) {
+        flash('');
+        showImagePreview(blob, filename, false);
+      } else {
+        if (touch) { flash(''); showImagePreview(blob, filename, true); }   // 手机上以长按保存为主
+        else { try { downloadBlob(blob, filename); flash('已保存为 ' + filename, 'ok'); } catch (e) { flash(''); showImagePreview(blob, filename, false); } }
+      }
+    }, function () { flash('生成图片失败，请改用“复制角色卡”', 'err'); });
+  }
+
   function saveSheet() {
     var sh = builder.sheet();
     var filename = '角色卡-' + sh.name.replace(/[\\\/:*?"<>|]/g, '_') + '.txt';
