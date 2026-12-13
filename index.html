@@ -196,6 +196,68 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
 .preview-img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 16px; -webkit-touch-callout: default; user-select: auto; }
 
 
+/* ---- 顶部标签（只在自己的网页上出现）---- */
+.tabs { display: flex; gap: 4px; margin-left: auto; margin-right: 8px; }
+.tabs[hidden] { display: none; }
+.tabs a { color: var(--ink-text); text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.tabs a:hover { color: #fff; background: rgba(255,255,255,.08); }
+.tabs a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.16); }
+.tabs a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* ---- 分享列表 ---- */
+.cards-view { display: none; }
+.view-cards .side, .view-cards #main { display: none; }
+.view-cards .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+.view-cards .cards-view { display: block; }
+.view-cards #back, .view-cards #restart { visibility: hidden; }
+.cards-view .page { max-width: 1040px; }
+.cc-tools { margin: 0 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.cc-acct { margin-left: auto; }
+.acct { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.acct img { border-radius: 50%; background: var(--line); }
+.cc-del { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+.cc-del .btn { padding: 4px 12px; font-size: 12.5px; }
+.linkbtn.danger, .btn.danger { color: var(--bad, #C0392B); }
+.btn.danger { border-color: var(--bad, #C0392B); }
+.share-acct { display: flex; justify-content: flex-end; margin: -4px 0 10px; }
+.share-ok { color: var(--good); font-weight: 700; font-size: 16px; }
+.cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.cc-note { grid-column: 1 / -1; color: var(--muted); margin: 8px 0; }
+.cc-note.err { color: var(--bad, #C0392B); }
+.cc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cc-name { margin: 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.cc-sub { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.cc-rows { display: grid; gap: 5px; }
+.cc-row { display: grid; grid-template-columns: 5.6em 24px minmax(0, 1fr) 3ch; gap: 8px; align-items: center; font-size: 13px; }
+.cc-l { color: var(--muted); white-space: nowrap; }
+.cc-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.cc-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.cc-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cc-foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+.cc-foot b { color: var(--text); font-variant-numeric: tabular-nums; }
+.cc-who { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.cc-who img { border-radius: 50%; flex: none; background: var(--line); }
+.cc-who a { color: var(--accent); text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-who a:hover { text-decoration: underline; }
+.cc-date { margin-left: auto; white-space: nowrap; }
+.cc-me { background: var(--accent-soft); color: var(--accent); border-radius: 5px; padding: 0 6px; font-weight: 700; }
+
+/* ---- 分享弹窗 ---- */
+.share-status { margin: 4px 0 12px; }
+.share-status p { margin: 0 0 10px; }
+.share-status .row-btns { margin-top: 8px; }
+.share-after { color: var(--good); font-size: 13px; }
+.share-skip { margin: -2px 0 10px; font-size: 13px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.share-mine { display: grid; gap: 8px; margin-bottom: 10px; }
+.share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.share-info { display: grid; min-width: 0; }
+.share-info b { overflow-wrap: anywhere; }
+.share-info span { color: var(--muted); font-size: 12.5px; }
+a.btn { display: inline-block; text-decoration: none; color: inherit; }
+a.btn.primary { color: var(--on-accent); }
+.dialog .textform { margin-bottom: 8px; }
+
 /* ---- 窄屏：角色卡变成顶部一排小标签 ---- */
 @media (max-width: 760px) {
   .top { padding: 12px 16px; }
@@ -221,6 +283,12 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   .stat { grid-template-columns: 5.6em 40px minmax(0, 1fr) 3ch; gap: 8px; }
   .abar.noaxis { display: none; }
   .sheet { padding: 18px 16px; }
+  .top { flex-wrap: wrap; }
+  .tabs { order: 3; width: 100%; margin: 4px 0 0; }
+  .tabs a { flex: 1; text-align: center; }
+  .cc-grid { grid-template-columns: minmax(0, 1fr); }
+  .cc-acct { margin-left: 0; }
+  .view-cards .body { grid-template-rows: auto; }
   .sheet-mid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .radar { max-width: 280px; }
 }
@@ -237,6 +305,10 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
       <h1>OverWorld<span>REMAKE</span></h1>
       <p id="rule-line"></p>
     </div>
+    <nav class="tabs" id="tabs" aria-label="页面" hidden>
+      <a href="#" id="tab-make" aria-current="page">创建角色</a>
+      <a href="#cards" id="tab-cards" aria-current="false">展示广场</a>
+    </nav>
     <div class="pts" role="status" aria-label="剩余属性点">
       <span class="pts-cap">属性点</span>
       <span class="pts-num" id="pts">50</span>
@@ -250,6 +322,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     <main class="main" id="main">
       <div id="page" class="page"></div>
     </main>
+    <section class="main cards-view" id="cards" aria-label="展示广场"></section>
   </div>
   <footer class="foot">
     <button type="button" class="btn" id="back" aria-disabled="true">← 上一步</button>
@@ -773,6 +846,383 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
 });
 </script>
 <script>
+/*
+ * OverWorld REMAKE · 展示广场（Supabase + GitHub 登录）
+ *   读：任何人都能看列表（公开读）。
+ *   写：登录 GitHub 后，浏览器把“种子 + 操作记录”发给服务器上的 submit-card 函数；
+ *       服务器按同一套规则重放、确认是真的，再写进数据库。每人最多 3 张，满了可以选一张替换。
+ * 下面两个值填好之前，整个展示广场（标签、按钮）都不会出现。公开密钥本来就是给浏览器用的，可以放在网页里。
+ */
+(function () {
+  'use strict';
+  var OW = window.OW;
+
+  var SUPABASE_URL = 'https://cvickdwkbwhjeqviccrm.supabase.co';   // 形如 https://xxxxxxxx.supabase.co
+  var SUPABASE_KEY = 'sb_publishable_cYaJvkB50C-tNOIGMX5pgg_z787YGBW';   // anon / publishable 公开密钥
+  var MAX = 3;             // 每人最多几张
+  var SESSION_KEY = 'ow-sb-session';
+  var PENDING_KEY = 'ow-pending-share';   // 登录要跳走一趟，先把正在分享的角色存起来，回来后接着分享
+  var PENDING_MS = 30 * 60 * 1000;
+  var RETURN_KEY = 'ow-after-login';
+
+  var ctx = null, h = null, $ = null, me = null;
+
+  function enabled() { return !!(ctx && !ctx.inArtifact() && SUPABASE_URL && SUPABASE_KEY); }   // Claude 里的预览联不了外网，不显示
+
+  // ---------- 本地存储（不可用时也不影响使用）----------
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+
+  // ---------- 网络 ----------
+  function http(method, path, opts) {
+    opts = opts || {};
+    var headers = { apikey: SUPABASE_KEY };
+    if (opts.token) headers.Authorization = 'Bearer ' + opts.token;
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    return fetch(SUPABASE_URL + path, { method: method, headers: headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var data = null;
+          try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+          if (!r.ok) {
+            var err = new Error((data && (data.error || data.message || data.msg)) || ('HTTP ' + r.status));
+            err.status = r.status; err.code = data && data.code;
+            throw err;
+          }
+          return data;
+        });
+      });
+  }
+  function errText(e) {
+    if (e && e.status) return e.message && /[一-龥]/.test(e.message) ? e.message : '服务器暂时出错了（' + e.status + '），请稍后再试。';
+    return '连不上服务器，请检查网络后再试。';
+  }
+
+  // ---------- 登录状态 ----------
+  function toSession(d) {
+    var exp = Number(d.expires_at) || Math.floor(Date.now() / 1000) + (Number(d.expires_in) || 3600);
+    return { access_token: String(d.access_token), refresh_token: d.refresh_token ? String(d.refresh_token) : '', expires_at: exp };
+  }
+  function readSession() {
+    try { var s = JSON.parse(lsGet(SESSION_KEY)); return s && typeof s.access_token === 'string' ? s : null; } catch (e) { return null; }
+  }
+  function writeSession(s) { if (s) lsSet(SESSION_KEY, JSON.stringify(s)); else lsDel(SESSION_KEY); }
+
+  // 拿一个还没过期的令牌；快过期就用 refresh_token 换新的。没登录返回 null。
+  function getToken() {
+    var s = readSession();
+    if (!s) return Promise.resolve(null);
+    if (s.expires_at * 1000 - Date.now() > 60 * 1000) return Promise.resolve(s.access_token);
+    if (!s.refresh_token) { writeSession(null); return Promise.resolve(null); }
+    return http('POST', '/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.refresh_token } }).then(function (d) {
+      var n = toSession(d); writeSession(n); return n.access_token;
+    }, function (e) {
+      if (e.status === 400 || e.status === 401 || e.status === 403) writeSession(null);   // 令牌失效了；网络问题则保留，下次再试
+      return null;
+    });
+  }
+
+  function safeAvatar(u) { return typeof u === 'string' && u.indexOf('https://avatars.githubusercontent.com/') === 0 ? u : ''; }
+  function loadMe() {
+    return getToken().then(function (t) {
+      if (!t) { me = null; return null; }
+      return http('GET', '/auth/v1/user', { token: t }).then(function (u) {
+        var m = (u && u.user_metadata) || {};
+        me = { id: String(u.id), name: String(m.user_name || m.preferred_username || m.name || '').slice(0, 60) || '匿名', avatar: safeAvatar(m.avatar_url) };
+        return me;
+      }, function (e) {
+        if (e.status === 401 || e.status === 403) { writeSession(null); me = null; return null; }
+        throw e;
+      });
+    });
+  }
+  function login(keepPending) {
+    var b = ctx.builder();
+    if (keepPending && b && b.isDone()) { lsSet(PENDING_KEY, JSON.stringify({ seed: b.seed, ops: b.exportOps(), at: Date.now() })); lsDel(RETURN_KEY); }
+    else { lsDel(PENDING_KEY); lsSet(RETURN_KEY, 'cards'); }   // 从展示广场页点的登录：回来还停在展示广场
+    location.href = SUPABASE_URL + '/auth/v1/authorize?provider=github&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+  }
+  function logout() {
+    var s = readSession();
+    writeSession(null); me = null;
+    if (s) http('POST', '/auth/v1/logout', { token: s.access_token }).then(function () { }, function () { });
+  }
+
+  // 从 GitHub 登录回来时，令牌在网址 # 后面：存下来并把网址擦干净
+  function consumeAuthRedirect() {
+    var hash = (location.hash || '').replace(/^#/, '');
+    if (!/(^|&)(access_token|error)=/.test(hash)) return null;
+    var p = new URLSearchParams(hash);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+    if (p.get('error') && !p.get('access_token')) return { error: p.get('error_description') || p.get('error') };
+    writeSession(toSession({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: p.get('expires_at'), expires_in: p.get('expires_in') }));
+    return { ok: true };
+  }
+
+  // ---------- 数据 ----------
+  var COLS = 'id,user_id,owner_name,owner_avatar,created_at,card';
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var GRADES = ['N', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'EX'];
+  function isInt(n, lo, hi) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= lo && n <= hi; }
+  function isStr(s, max) { return typeof s === 'string' && s.length <= max; }
+
+  // 来自网络的数据一律当作不可信：只认格式完全正确的，文字只用 textContent 显示
+  function cleanCard(c) {
+    if (!c || typeof c !== 'object') return null;
+    var species = OW.SPECIES.map(function (s) { return s.label; });
+    var genders = OW.GENDERS.map(function (g) { return g.label; });
+    var maxText = OW.Rules.MAX_TEXT_LENGTH;
+    if (!isStr(c.name, maxText) || !c.name) return null;
+    if (species.indexOf(c.species) < 0 || genders.indexOf(c.gender) < 0) return null;
+    if (c.sub !== '' && !isStr(c.sub, maxText)) return null;
+    if (!Array.isArray(c.attrs) || c.attrs.length !== 4) return null;
+    var attrs = [];
+    for (var i = 0; i < 4; i++) {
+      var a = c.attrs[i];
+      if (!Array.isArray(a) || GRADES.indexOf(a[0]) < 0 || !isInt(a[1], 0, OW.Rules.MAX_VALUE)) return null;
+      attrs.push([a[0], a[1]]);
+    }
+    if (!isInt(c.age, 0, 99999) || !isInt(c.left, 0, 999)) return null;
+    return { name: c.name, species: c.species, sub: c.sub || '', gender: c.gender, attrs: attrs, age: c.age, left: c.left };
+  }
+  function cleanRow(r) {
+    if (!r || typeof r.id !== 'string' || !UUID.test(r.id) || typeof r.user_id !== 'string' || !UUID.test(r.user_id)) return null;
+    var card = cleanCard(r.card);
+    if (!card) return null;
+    return { id: r.id, userId: r.user_id, name: isStr(r.owner_name, 60) && r.owner_name ? r.owner_name : '匿名', avatar: safeAvatar(r.owner_avatar), date: String(r.created_at || '').slice(0, 10), card: card };
+  }
+  function cleanList(arr) { return (Array.isArray(arr) ? arr : []).map(cleanRow).filter(function (x) { return x; }); }
+
+  function listAll() { return http('GET', '/rest/v1/cards?select=' + COLS + '&order=created_at.desc&limit=100').then(cleanList); }
+  function listMine(userId) { return http('GET', '/rest/v1/cards?select=' + COLS + '&user_id=eq.' + encodeURIComponent(userId) + '&order=created_at.desc').then(cleanList); }
+  function deleteCard(id) {
+    return getToken().then(function (t) {
+      if (!t) { var e = new Error('登录已过期，请重新登录'); e.status = 401; throw e; }
+      return http('DELETE', '/rest/v1/cards?id=eq.' + encodeURIComponent(id), { token: t, prefer: 'return=representation' });
+    }).then(function (rows) { if (!Array.isArray(rows) || !rows.length) throw new Error('这张角色卡已经不存在了。'); });
+  }
+  function submitCard(builder, replace) {
+    return getToken().then(function (t) {
+      if (!t) { var e = new Error('登录已过期，请重新登录'); e.status = 401; throw e; }
+      var body = { v: OW.RULES_VERSION, seed: builder.seed, ops: builder.exportOps() };
+      if (replace) body.replace = replace;
+      return http('POST', '/functions/v1/submit-card', { token: t, body: body });
+    });
+  }
+
+  // ---------- 小零件 ----------
+  function avatarImg(url, size) {
+    return url ? h('img', { src: url + (url.indexOf('?') < 0 ? '?s=' + size * 2 : ''), alt: '', width: String(size), height: String(size), loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
+  }
+  function accountChip(onLogin, onLogout) {
+    if (me) {
+      return h('div', { class: 'acct' }, avatarImg(me.avatar, 22), h('b', { text: me.name }),
+        h('button', { type: 'button', class: 'linkbtn', text: '退出登录', onclick: onLogout }));
+    }
+    return h('div', { class: 'acct' }, h('button', { type: 'button', class: 'btn', text: '用 GitHub 登录', onclick: onLogin }));
+  }
+  function gradeSpan(g) { return h('span', { class: 'grade', 'data-g': g, text: g }); }
+
+  function miniCard(it, onDelete) {
+    var c = it.card;
+    var rows = h('div', { class: 'cc-rows' });
+    OW.ATTRIBUTES.forEach(function (a, i) {
+      var bar = h('div', { class: 'cc-bar' }, h('i'));
+      bar.firstChild.style.width = c.attrs[i][1] / OW.Rules.MAX_VALUE * 100 + '%';
+      rows.appendChild(h('div', { class: 'cc-row' }, h('span', { class: 'cc-l', text: a.shortName }), gradeSpan(c.attrs[i][0]), bar, h('span', { class: 'cc-v', text: c.attrs[i][1] })));
+    });
+    var isMine = me && me.id === it.userId;
+    var who = h('div', { class: 'cc-who' },
+      avatarImg(it.avatar, 20),
+      h('a', { href: 'https://github.com/' + encodeURIComponent(it.name), target: '_blank', rel: 'noopener noreferrer', text: it.name }),
+      h('span', { class: 'cc-date', text: it.date }),
+      isMine ? h('span', { class: 'cc-me', text: '我的' }) : null);
+    var actions = isMine ? deleteControl(it, onDelete) : null;
+    return h('article', { class: 'cc' },
+      h('h3', { class: 'cc-name', text: c.name }),
+      h('p', { class: 'cc-sub', text: c.species + (c.sub ? '（' + c.sub + '）' : '') + ' · ' + c.gender }),
+      rows,
+      h('div', { class: 'cc-foot' }, h('span', {}, '寿命 ', h('b', { text: c.age }), ' 年'), h('span', {}, '剩余 ', h('b', { text: c.left }), ' 点')),
+      who, actions);
+  }
+  // 删除：先点“删除”，再点“确定删除”（页面里自带确认，不用 confirm()）
+  function deleteControl(it, onDelete) {
+    var box = h('div', { class: 'cc-del' });
+    function idle() {
+      box.textContent = '';
+      box.appendChild(h('button', { type: 'button', class: 'linkbtn danger', text: '删除这张', onclick: ask }));
+    }
+    function ask() {
+      box.textContent = '';
+      var yes = h('button', { type: 'button', class: 'btn danger', text: '确定删除', onclick: function () {
+        yes.setAttribute('aria-disabled', 'true'); yes.textContent = '正在删除…';
+        onDelete(it, function () { idle(); });
+      } });
+      box.appendChild(h('span', { text: '删除后不能恢复。' }));
+      box.appendChild(yes);
+      box.appendChild(h('button', { type: 'button', class: 'btn', text: '取消', onclick: idle }));
+    }
+    idle();
+    return box;
+  }
+
+  // ---------- 展示广场页 ----------
+  var loading = false;
+  function renderCardsView() {
+    var box = $('cards');
+    if (!box || loading) return;
+    var grid = h('div', { class: 'cc-grid', 'aria-live': 'polite' }, h('p', { class: 'cc-note', text: '正在读取…' }));
+    var acct = h('div', { class: 'cc-acct' });
+    box.textContent = '';
+    box.appendChild(h('div', { class: 'page' },
+      h('h2', { text: '展示广场' }),
+      h('p', { class: 'hint', text: '大家分享的角色卡，最新的在前面，每人最多 ' + MAX + ' 张。想分享自己的：先创建角色，在角色卡页点“分享到展示广场”。分享会公开显示你的 GitHub 用户名和头像。' }),
+      h('div', { class: 'cc-tools' }, h('button', { type: 'button', class: 'btn', text: '刷新', onclick: renderCardsView }), acct),
+      grid));
+    loading = true;
+    Promise.all([listAll(), loadMe().catch(function () { return null; })]).then(function (res) {
+      loading = false;
+      var items = res[0];
+      function paintAcct() {
+        acct.textContent = '';
+        acct.appendChild(accountChip(function () { login(false); }, function () { logout(); paintAcct(); renderCardsView(); }));
+      }
+      paintAcct();
+      grid.textContent = '';
+      if (!items.length) { grid.appendChild(h('p', { class: 'cc-note', text: '还没有人分享。第一个来吧。' })); return; }
+      items.forEach(function (it) {
+        grid.appendChild(miniCard(it, function (card, reset) {
+          deleteCard(card.id).then(function () { ctx.flash('已删除'); renderCardsView(); },
+            function (e) { reset(); ctx.flash(errText(e), 'bad'); });
+        }));
+      });
+    }, function (e) {
+      loading = false;
+      grid.textContent = '';
+      grid.appendChild(h('p', { class: 'cc-note err', text: errText(e) }));
+    });
+  }
+
+  // ---------- 分享弹窗 ----------
+  function openShare() {
+    var builder = ctx.builder();
+    if (!builder || !builder.isDone()) return;
+    var opener = document.activeElement;
+    var scrim = h('div', { class: 'scrim', role: 'presentation' });
+    var body = h('div', { class: 'share-body', 'aria-live': 'polite' });
+    var sh = builder.sheet();
+
+    function close() {
+      scrim.remove();
+      document.removeEventListener('keydown', onKey, true);
+      if (opener && opener.focus) opener.focus();
+    }
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }
+    function show(nodes) { body.textContent = ''; nodes.forEach(function (n) { if (n) body.appendChild(n); }); }
+    function p(text, cls) { return h('p', { class: cls || '', text: text }); }
+    function row(btns) { return h('div', { class: 'row-btns' }, btns); }
+    function closeBtn(label) { return h('button', { type: 'button', class: 'btn', text: label || '关闭', onclick: close }); }
+    function acct() { return accountChip(function () { login(true); }, function () { logout(); showLogin(); }); }
+
+    function showBusy(text) { show([p(text)]); }
+    function showError(msg, retry) {
+      show([p(msg, 'cc-note err'), row([retry ? h('button', { type: 'button', class: 'btn primary', text: '重试', onclick: retry }) : null, closeBtn()])]);
+    }
+    function showLogin(msg) {
+      show([
+        msg ? p(msg, 'cc-note err') : null,
+        p('分享要用 GitHub 账号登录，这样才能做到每人最多 ' + MAX + ' 张，还可以随时替换或删除自己的。分享后会公开显示你的 GitHub 用户名和头像，不会拿到你的密码。'),
+        row([h('button', { type: 'button', class: 'btn primary', text: '用 GitHub 登录并分享', onclick: function () { login(true); } }), closeBtn('取消')])
+      ]);
+    }
+    function showDone() {
+      show([p('✓ 已分享到展示广场！', 'share-ok'),
+        row([h('button', { type: 'button', class: 'btn primary', text: '去展示广场看看', onclick: function () { close(); location.hash = '#cards'; } }), closeBtn()])]);
+    }
+    function submit(replace) {
+      showBusy('正在提交，服务器会核对一遍这张角色卡…');
+      submitCard(builder, replace).then(showDone, function (e) {
+        if (e.status === 401) { logout(); showLogin('登录已过期，请重新登录。'); return; }
+        if (e.code === 'LIMIT' || e.code === 'REPLACE_NOT_FOUND') { start(errText(e)); return; }
+        showError(errText(e), e.code === 'DUPLICATE' || e.code === 'VERSION' ? null : function () { submit(replace); });
+      });
+    }
+    function showMine(mine, notice) {
+      var head = [notice ? p(notice, 'cc-note err') : null, h('div', { class: 'share-acct' }, acct())];
+      if (mine.length < MAX) {
+        show(head.concat([
+          p('你已分享 ' + mine.length + ' / ' + MAX + ' 张。要分享的是：' + sh.name + '（' + sh.species + '）。'),
+          row([h('button', { type: 'button', class: 'btn primary', text: '分享这张', onclick: function () { submit(null); } }), closeBtn('取消')])
+        ]));
+        return;
+      }
+      var list = h('div', { class: 'share-mine' });
+      mine.forEach(function (it) {
+        var c = it.card;
+        list.appendChild(h('div', { class: 'share-row' },
+          h('div', { class: 'share-info' }, h('b', { text: c.name }), h('span', { text: c.species + ' · ' + c.attrs.map(function (a) { return a[0] + a[1]; }).join(' ') })),
+          h('button', { type: 'button', class: 'btn', text: '替换这张', onclick: function () { submit(it.id); } })));
+      });
+      show(head.concat([p('你已经分享了 ' + MAX + ' 张，每人最多 ' + MAX + ' 张。选一张换成现在这张，或者不上传。'), list, row([closeBtn('不上传')])]));
+    }
+    function start(notice) {
+      showBusy('正在检查登录状态…');
+      loadMe().then(function (m) {
+        if (!m) { showLogin(notice); return; }
+        return listMine(m.id).then(function (mine) { showMine(mine, notice); });
+      }).catch(function (e) { showError(errText(e), start); });
+    }
+    var box = h('div', { class: 'dialog wide', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'share-title' },
+      h('h3', { id: 'share-title', text: '分享到展示广场' }), body);
+    scrim.appendChild(box);
+    scrim.addEventListener('click', function (e) { if (e.target === scrim) close(); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(scrim);
+    start();
+  }
+
+  // ---------- 页面切换：#cards 是展示广场，其余是创建角色 ----------
+  function route() {
+    var app = $('app');
+    var on = enabled() && location.hash === '#cards';
+    app.classList.toggle('view-cards', on);
+    var tm = $('tab-make'), tc = $('tab-cards');
+    if (tm && tc) {
+      tm.setAttribute('aria-current', on ? 'false' : 'page');
+      tc.setAttribute('aria-current', on ? 'page' : 'false');
+    }
+    if (on) renderCardsView();
+  }
+
+  function init(c) {
+    ctx = c; h = c.h; $ = c.$;
+    var tabs = $('tabs');
+    if (!enabled()) { if (tabs) tabs.hidden = true; return; }
+    tabs.hidden = false;
+    var auth = consumeAuthRedirect();
+    if (auth) {
+      if (lsGet(RETURN_KEY) === 'cards') location.hash = '#cards';
+      lsDel(RETURN_KEY);
+    }
+    window.addEventListener('hashchange', route);
+    route();
+    if (auth && auth.error) { ctx.flash('登录没有成功：' + auth.error, 'bad'); return; }
+    if (auth && auth.ok) {
+      // 登录前正在分享的角色：恢复出来，继续分享
+      var pending = null;
+      try { pending = JSON.parse(lsGet(PENDING_KEY)); } catch (e) { pending = null; }
+      lsDel(PENDING_KEY);
+      if (pending && Date.now() - pending.at < PENDING_MS && ctx.restore(pending.seed, pending.ops)) openShare();
+      else ctx.flash('已登录');
+    }
+  }
+
+  window.OWShare = { init: init, enabled: enabled, openShare: openShare };
+})();
+</script>
+<script>
 /* OverWorld REMAKE · 页面。只负责把 Builder 的状态画出来、把点击转交给它，不含任何游戏规则。 */
 (function () {
   'use strict';
@@ -847,6 +1297,19 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     session = { seed: seed === undefined ? OW.randomSeed() : seed, ops: [] };
     builder = new OW.Builder(session.seed);
     (ops || []).forEach(function (op) { perform(op, true); });
+  }
+
+  // 把分享用的操作记录（['t',..] ['c',..] ['a',..] ['f']）恢复成当前角色：登录要跳走一趟，回来后靠它接着分享
+  function restoreExport(seed, ops) {
+    var r = OW.replay(seed, ops);
+    if (!r.ok || !r.builder.isDone()) return false;
+    var mapped = ops.map(function (o) {
+      return o[0] === 't' ? { t: 'text', v: o[1] } : o[0] === 'c' ? { t: 'choose', i: o[1] } : o[0] === 'a' ? { t: 'adjust', i: o[1], d: o[2] } : { t: 'finish' };
+    });
+    startSession(seed, mapped);
+    lastStep = null; lastPoints = null;
+    render();
+    return builder.isDone();
   }
 
   // 执行一个操作；成功才记录。返回 true / 错误文字 / false
@@ -1015,6 +1478,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     var actions = h('div', { class: 'sheet-actions' },
       h('button', { type: 'button', class: 'btn primary', text: '复制角色卡', onclick: copySheet }),
       h('button', { type: 'button', class: 'btn', id: 'save-img', text: '保存图片', onclick: saveImage }),
+      (window.OWShare && OWShare.enabled()) ? h('button', { type: 'button', class: 'btn', id: 'share-btn', text: '分享到展示广场', onclick: OWShare.openShare }) : null,
       (!inArtifact || claudeDl) ? h('button', { type: 'button', class: 'btn', text: '保存为文本', onclick: saveSheet }) : null);
     var plain = h('details', { class: 'plain' }, h('summary', { text: '纯文本版本（复制失败时可以从这里选中）' }), h('pre', { text: sh.text }));
     return [heading('你的角色卡', '定制完成，转生愉快！可以复制或保存下来'), card, actions, plain];
@@ -1356,6 +1820,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   document.addEventListener('keydown', function (e) {
     if (!$('modal').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeModal(); } return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ($('app').classList.contains('view-cards')) return;   // 在展示广场页时，Esc 和数字键不要动到后面的创建流程
     if (e.key === 'Escape') { e.preventDefault(); goBack(); return; }
     var t = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
     if (t === 'input' || t === 'textarea') return;
@@ -1385,6 +1850,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     if (typeof saved.seed === 'number' && Array.isArray(saved.ops)) startSession(saved.seed, saved.ops);
     else startSession();
     render();
+    if (window.OWShare) OWShare.init({ h: h, $: $, inArtifact: function () { return inArtifact; }, builder: function () { return builder; }, flash: flash, restore: restoreExport });
 
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
       window.claude.hot.snapshot(function () { return { seed: session.seed, ops: session.ops }; });
