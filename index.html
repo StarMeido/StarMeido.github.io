@@ -277,14 +277,20 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   function gradeIndex(g) { return GRADES.indexOf(g); }
   function gradeBelow(a, b) { return gradeIndex(a) < gradeIndex(b); }
   function gradeMax(a, b) { return gradeIndex(a) >= gradeIndex(b) ? a : b; }
-  // [0,1) 的随机数换算成等级：N 35% / D 20% / C 20% / B 15% / A 5% / S 5%
-  function gradeFromRoll(roll) {
-    if (roll < 0.35) return 'N';
-    if (roll < 0.55) return 'D';
-    if (roll < 0.75) return 'C';
-    if (roll < 0.90) return 'B';
-    if (roll < 0.95) return 'A';
-    return 'S';
+  // 随机等级的权重（百分比）：N 35 / D 20 / C 20 / B 15 / A 5 / S 5
+  var GRADE_WEIGHT = { N: 35, D: 20, C: 20, B: 15, A: 5, S: 5 };
+  // [0,1) 的随机数换算成等级。有保底时只在"不低于保底"的等级里按原来的比例重新分配，
+  // 例如保底 C：C 44% / B 33% / A 11% / S 11%，不会把低等级的概率全部堆到保底上。
+  function gradeFromRoll(roll, min) {
+    var start = gradeIndex(min || 'N');
+    var total = 0, i;
+    for (i = start; i < GRADES.length; i++) total += GRADE_WEIGHT[GRADES[i]];
+    var acc = 0;
+    for (i = start; i < GRADES.length; i++) {
+      acc += GRADE_WEIGHT[GRADES[i]];
+      if (roll * total < acc) return GRADES[i];
+    }
+    return GRADES[GRADES.length - 1];
   }
 
   // ---------- 四项属性 ----------
@@ -499,9 +505,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
       var attr = attrOfStep(step);
       var min = SPECIES[s.species].min[attr.key];
       var tier = tiersFor(min)[index];
-      s.grades[attr.key] = tier.grade === null
-        ? gradeMax(gradeFromRoll(this.rolls[step]), min)
-        : tier.grade;
+      s.grades[attr.key] = tier.grade === null ? gradeFromRoll(this.rolls[step], min) : tier.grade;
     }
     s.points += choices[index].delta;
     this.history.push(before);
