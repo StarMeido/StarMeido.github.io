@@ -277,6 +277,13 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   function gradeIndex(g) { return GRADES.indexOf(g); }
   function gradeBelow(a, b) { return gradeIndex(a) < gradeIndex(b); }
   function gradeMax(a, b) { return gradeIndex(a) >= gradeIndex(b) ? a : b; }
+  // 数值对应的等级：达到某个等级的起始数值就算那个等级（加点之后等级会跟着升）。
+  // N <20 / D 20~29 / C 30~49 / B 50~59 / A 60~89 / S 90 以上
+  function gradeOfValue(v) {
+    for (var i = GRADES.length - 1; i > 0; i--) if (v >= GRADE_DATA[GRADES[i]].base) return GRADES[i];
+    return GRADES[0];
+  }
+
   // 随机等级的权重（百分比）：N 35 / D 20 / C 20 / B 15 / A 5 / S 5
   var GRADE_WEIGHT = { N: 35, D: 20, C: 20, B: 15, A: 5, S: 5 };
   // [0,1) 的随机数换算成等级。有保底时只在"不低于保底"的等级里按原来的比例重新分配，
@@ -532,12 +539,15 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     return GRADE_DATA[this.state.grades[attrKey]].base + this.state.extra[attrKey] * Rules.VALUE_PER_POINT;
   };
 
+  // 现在的等级：由当前数值决定（选的档位只决定起始数值）
+  P.gradeOf = function (attrKey) { return gradeOfValue(this.valueOf(attrKey)); };
+
   P.slots = function () {
     if (this.current() !== 'ALLOCATE') return [];
     var self = this;
     var list = ATTRIBUTES.map(function (a, i) {
       return {
-        label: a.shortName, grade: self.state.grades[a.key], value: self.valueOf(a.key),
+        label: a.shortName, grade: self.gradeOf(a.key), value: self.valueOf(a.key),
         extra: self.extraOf(i), unit: '每点 +' + Rules.VALUE_PER_POINT, isAge: false
       };
     });
@@ -594,7 +604,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     var s = this.state;
     var self = this;
     var attrs = ATTRIBUTES.map(function (a) {
-      return { label: a.shortName, grade: s.grades[a.key], value: self.valueOf(a.key) };
+      return { label: a.shortName, grade: self.gradeOf(a.key), value: self.valueOf(a.key) };
     });
     var sp = SPECIES[s.species];
     var lines = [];
@@ -625,8 +635,8 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
     rows.push({ label: '性别', value: s.gender === null ? null : GENDERS[s.gender].label, current: step === 'GENDER' });
     for (var i = 0; i < ATTRIBUTES.length; i++) {
       var a = ATTRIBUTES[i];
-      var g = s.grades[a.key];
-      rows.push({ label: a.shortName, value: g ? g + ' · ' + this.valueOf(a.key) : null, current: step === a.key });
+      var picked = s.grades[a.key];
+      rows.push({ label: a.shortName, value: picked ? this.gradeOf(a.key) + ' · ' + this.valueOf(a.key) : null, current: step === a.key });
     }
     rows.push({
       label: '最高寿命', value: s.species === null ? null : String(this.maxAge()), current: step === 'ALLOCATE'
@@ -637,7 +647,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
   return {
     Rules: Rules, GRADES: GRADES, GRADE_DATA: GRADE_DATA, ATTRIBUTES: ATTRIBUTES, SPECIES: SPECIES,
     GENDERS: GENDERS, TIERS: TIERS, STEPS: STEPS, AGE_SLOT: AGE_SLOT,
-    gradeFromRoll: gradeFromRoll, gradeMax: gradeMax, gradeBelow: gradeBelow, tiersFor: tiersFor,
+    gradeFromRoll: gradeFromRoll, gradeOfValue: gradeOfValue, gradeMax: gradeMax, gradeBelow: gradeBelow, tiersFor: tiersFor,
     speciesDescribe: speciesDescribe, speciesMaxAge: speciesMaxAge, makeRandom: makeRandom, randomSeed: randomSeed,
     Builder: Builder
   };
