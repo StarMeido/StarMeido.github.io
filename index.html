@@ -241,6 +241,17 @@ button.die[aria-checked="true"]::before { content: "✓"; color: var(--accent); 
 .owner { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); }
 .owner img, .acct img, .cc-who img { border-radius: 50%; background: var(--line); flex: none; }
 .ok-note { color: var(--good); font-weight: 600; margin: 6px 0 14px; }
+.practice-note { margin: 4px 0 16px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--off-bg); max-width: 760px; }
+.practice-note > p { margin: 0; font-size: 13.5px; }
+.practice-go { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.practice-go p { margin: 0; font-size: 13px; flex: 1 1 260px; }
+.practice-line { margin: -10px 0 18px; font-size: 13px; color: var(--muted); }
+.cc-me.practice { background: var(--off-bg); color: var(--muted); }
+.row-btns.center { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.empty-box p.muted { margin: 0; font-size: 13px; }
+.guest-note { margin-top: 0; }
+.cc-guest { font-weight: 600; color: var(--muted); }
+.acct .btn.small { margin-left: 4px; }
 .sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 details.plain { margin-top: 16px; color: var(--muted); font-size: 13.5px; max-width: 760px; }
 details.plain summary { cursor: pointer; }
@@ -275,7 +286,7 @@ details.plain pre { margin: 8px 0 0; padding: 12px 14px; background: var(--card)
 .cc-tools { margin: 0 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .cc-acct { margin-left: auto; }
 .acct { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
-.empty-box { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; }
+.empty-box { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; margin-bottom: 22px; }
 .empty-box p { margin: 0 0 12px; color: var(--muted); }
 .mine-list { display: grid; gap: 8px; }
 .mine-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
@@ -838,6 +849,8 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   var SUPABASE_KEY = 'sb_publishable_cYaJvkB50C-tNOIGMX5pgg_z787YGBW';
   var SESSION_KEY = 'ow-sb-session';
   var RETURN_KEY = 'ow-after-login';
+  var GUEST_KEY = 'ow-sb-guest';       // 用 GitHub 登录前的游客身份，登录回来后用它把游客的卡归过去
+  var EXPIRED_KEY = 'ow-sb-expired';   // GitHub 登录过期了：先问一声，不悄悄变成游客
   var MAX_SHARE = 3;
 
   var offline = false, me = null, meLoaded = false;
@@ -876,27 +889,57 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   function authError() { var e = new Error('登录已过期，请重新登录。'); e.status = 401; e.code = 'UNAUTHORIZED'; return e; }
 
   // ---------- 登录状态 ----------
-  function toSession(d) {
+  function toSession(d, guest) {
     var exp = Number(d.expires_at) || Math.floor(Date.now() / 1000) + (Number(d.expires_in) || 3600);
-    return { access_token: String(d.access_token), refresh_token: d.refresh_token ? String(d.refresh_token) : '', expires_at: exp };
+    return { access_token: String(d.access_token), refresh_token: d.refresh_token ? String(d.refresh_token) : '', expires_at: exp, guest: !!guest };
   }
   function readSession() {
     try { var s = JSON.parse(lsGet(SESSION_KEY)); return s && typeof s.access_token === 'string' ? s : null; } catch (e) { return null; }
   }
   function writeSession(s) { if (s) lsSet(SESSION_KEY, JSON.stringify(s)); else lsDel(SESSION_KEY); }
   function hasSession() { return !!readSession(); }
+  function isGuest() { var s = readSession(); return !!(s && s.guest); }
+  // 已登录过 GitHub、但登录失效了（这时不悄悄变成游客，先让人选）
+  function githubExpired() { return !readSession() && lsGet(EXPIRED_KEY) === '1'; }
+  function forgetExpired() { lsDel(EXPIRED_KEY); }
 
   // 拿一个还没过期的令牌；快过期就换新的。没登录返回 null。
   function getToken() {
     var s = readSession();
     if (!s) return Promise.resolve(null);
     if (s.expires_at * 1000 - Date.now() > 60 * 1000) return Promise.resolve(s.access_token);
-    if (!s.refresh_token) { writeSession(null); me = null; return Promise.resolve(null); }
+    if (!s.refresh_token) { dropSession(s); return Promise.resolve(null); }
     return http('POST', '/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.refresh_token } }).then(function (d) {
-      var n = toSession(d); writeSession(n); return n.access_token;
+      var n = toSession(d, s.guest); writeSession(n); return n.access_token;
     }, function (e) {
-      if (e.status === 400 || e.status === 401 || e.status === 403) { writeSession(null); me = null; }   // 令牌失效；网络问题则保留
+      if (e.status === 400 || e.status === 401 || e.status === 403) dropSession(s);   // 令牌失效；网络问题则保留
       return null;
+    });
+  }
+  // 登录失效：清掉。GitHub 登录失效要记一笔，下次掷骰先问
+  function dropSession(s) {
+    if (s && !s.guest) lsSet(EXPIRED_KEY, '1');
+    writeSession(null); me = null; meLoaded = true;
+  }
+  // 游客登录：Supabase 的匿名登录，得到一个只存在这个浏览器里的身份
+  function signInGuest() {
+    return http('POST', '/auth/v1/signup', { body: { data: {} } }).then(function (d) {
+      if (!d || !d.access_token) throw new Error('服务器返回的内容不对，请稍后再试。');
+      writeSession(toSession(d, true)); me = null; meLoaded = false; lsDel(EXPIRED_KEY);
+      return d.access_token;
+    }, function (e) {
+      var text = String(e.message || '');
+      if (/anonymous/i.test(text) && /disabled/i.test(text)) { var x = new Error('游客掷骰还没有开通，请先用 GitHub 登录。'); x.status = 403; x.code = 'GUEST_OFF'; throw x; }
+      if (e.status === 429) { var y = new Error('这个网络一小时内新建的游客太多了，请稍后再试，或者用 GitHub 登录。'); y.status = 429; throw y; }
+      throw e;
+    });
+  }
+  // 掷骰前确保有身份：已登录就用；没有就自动当游客；GitHub 登录失效的先报错让人选
+  function ensureToken() {
+    return getToken().then(function (t) {
+      if (t) return t;
+      if (githubExpired()) { var e = authError(); e.code = 'EXPIRED'; throw e; }
+      return signInGuest();
     });
   }
   function needToken() { return getToken().then(function (t) { if (!t) throw authError(); return t; }); }
@@ -908,11 +951,13 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
       if (!t) { me = null; meLoaded = true; return null; }
       return http('GET', '/auth/v1/user', { token: t }).then(function (u) {
         var m = (u && u.user_metadata) || {};
-        me = { id: String(u.id), name: String(m.user_name || m.preferred_username || m.name || '').slice(0, 60) || '匿名', avatar: safeAvatar(m.avatar_url) };
+        var guest = !!(u && u.is_anonymous);
+        me = guest ? { id: String(u.id), guest: true, name: '游客', avatar: '' }
+          : { id: String(u.id), guest: false, name: String(m.user_name || m.preferred_username || m.name || '').slice(0, 60) || '匿名', avatar: safeAvatar(m.avatar_url) };
         meLoaded = true;
         return me;
       }, function (e) {
-        if (e.status === 401 || e.status === 403) { writeSession(null); me = null; meLoaded = true; return null; }
+        if (e.status === 401 || e.status === 403) { dropSession(readSession()); return null; }
         throw e;
       });
     });
@@ -921,11 +966,13 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   // 跳去 GitHub 登录；回来时回到 returnHash
   function login(returnHash) {
     lsSet(RETURN_KEY, returnHash || '');
+    var s = readSession();
+    if (s && s.guest) lsSet(GUEST_KEY, JSON.stringify(s));   // 登录回来后把这个游客的卡归过去
     location.href = SUPABASE_URL + '/auth/v1/authorize?provider=github&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
   }
   function logout() {
     var s = readSession();
-    writeSession(null); me = null; meLoaded = true;
+    writeSession(null); me = null; meLoaded = true; lsDel(EXPIRED_KEY);
     if (s) http('POST', '/auth/v1/logout', { token: s.access_token }).then(function () { }, function () { });
   }
   // 从 GitHub 登录回来时，令牌在网址 # 后面：存下来，网址换回登录前的页面
@@ -937,10 +984,24 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     lsDel(RETURN_KEY);
     if (!/^(#[a-z]+(\/[a-hjkmnp-z2-9]{10})?)?$/.test(back)) back = '';
     try { history.replaceState(null, '', location.pathname + location.search + back); } catch (e) { /* ignore */ }
-    if (p.get('error') && !p.get('access_token')) return { error: p.get('error_description') || p.get('error') };
-    writeSession(toSession({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: p.get('expires_at'), expires_in: p.get('expires_in') }));
-    meLoaded = false;
-    return { ok: true };
+    if (p.get('error') && !p.get('access_token')) { lsDel(GUEST_KEY); return { error: p.get('error_description') || p.get('error') }; }
+    writeSession(toSession({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: p.get('expires_at'), expires_in: p.get('expires_in') }, false));
+    meLoaded = false; lsDel(EXPIRED_KEY);
+    return { ok: true, guestToMerge: !!lsGet(GUEST_KEY) };
+  }
+  // 用 GitHub 登录后：把登录前那个游客身份下的卡归到账号里。没有要合并的返回 null
+  function mergeGuest() {
+    var g;
+    try { g = JSON.parse(lsGet(GUEST_KEY)); } catch (e) { g = null; }
+    if (!g || typeof g.access_token !== 'string') { lsDel(GUEST_KEY); return Promise.resolve(null); }
+    var fresh = g.expires_at * 1000 - Date.now() > 60 * 1000 ? Promise.resolve(g.access_token)
+      : http('POST', '/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: g.refresh_token } }).then(function (d) { return d.access_token; });
+    return fresh.then(function (from) {
+      return fn({ action: 'merge', from: from });
+    }).then(function (r) { lsDel(GUEST_KEY); return r; }, function (e) {
+      if (e.status) lsDel(GUEST_KEY);   // 服务器明确拒绝（或游客令牌已失效）就不再重试；断网则下次再试
+      throw e;
+    });
   }
 
   // ---------- 来自网络的数据一律当作不可信：只认格式完全正确的 ----------
@@ -966,7 +1027,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     if (!isInt(c.age, 0, 99999) || !isInt(c.left, 0, 999)) return null;
     return { name: c.name, species: c.species, sub: c.sub || '', gender: c.gender, attrs: attrs, age: c.age, left: c.left };
   }
-  function owner(r) { return { name: isStr(r.owner_name, 60) && r.owner_name ? r.owner_name : '匿名', avatar: safeAvatar(r.owner_avatar) }; }
+  function owner(r) { var gh = r.owner_github !== false; return { name: isStr(r.owner_name, 60) && r.owner_name ? r.owner_name : '匿名', avatar: gh ? safeAvatar(r.owner_avatar) : '', github: gh }; }
   function date(s) { return typeof s === 'string' && /^\d{4}-\d\d-\d\dT/.test(s) ? s : null; }
   function seedOf(s) { var n = typeof s === 'string' && /^\d{1,10}$/.test(s) ? Number(s) : s; return OW.isSeed(n) ? n : null; }
   function rerollsOf(a) { if (!Array.isArray(a) || a.length !== 4) return null; var o = a.map(function (x) { return x === null ? null : seedOf(x); }); for (var i = 0; i < 4; i++) if (a[i] !== null && o[i] === null) return null; return o; }
@@ -1004,10 +1065,14 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   // ---------- 角色卡接口 ----------
   function fn(body) {
     return needToken().then(function (t) { return http('POST', '/functions/v1/character', { token: t, body: body }); })
-      .catch(function (e) { if (e.status === 401) { writeSession(null); me = null; } throw e; });
+      .catch(function (e) {
+        // 服务器说没登录：问一下登录服务确认，真的失效才清掉（游客身份清掉就找不回了）
+        if (e.status === 401 && e.code === 'UNAUTHORIZED') return loadMe(true).then(function () { throw e; }, function () { throw e; });
+        throw e;
+      });
   }
   function roll(plan, name, sub) {
-    return fn({ action: 'roll', v: OW.RULES_VERSION, plan: OW.normalPlan(plan), name: name, sub: sub }).then(function (d) {
+    return ensureToken().then(function () { return fn({ action: 'roll', v: OW.RULES_VERSION, plan: OW.normalPlan(plan), name: name, sub: sub }); }).then(function (d) {
       if (!d || !UUID.test(d.id) || !CODE.test(d.code) || !OW.isSeed(d.seed)) throw new Error('服务器返回的内容不对，请稍后再试。');
       return { id: d.id, code: d.code, seed: d.seed, createdAt: date(d.created_at) };
     });
@@ -1060,7 +1125,8 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   window.OWNet = {
     MAX_SHARE: MAX_SHARE, CODE: CODE,
     setOffline: function (v) { offline = !!v; }, enabled: enabled, errText: errText,
-    hasSession: hasSession, loadMe: loadMe, currentMe: currentMe, login: login, logout: logout, consumeAuthRedirect: consumeAuthRedirect,
+    hasSession: hasSession, isGuest: isGuest, githubExpired: githubExpired, forgetExpired: forgetExpired, mergeGuest: mergeGuest,
+    loadMe: loadMe, currentMe: currentMe, login: login, logout: logout, consumeAuthRedirect: consumeAuthRedirect,
     roll: roll, reroll: reroll, finish: finish, edit: edit,
     getPublic: getPublic, plaza: plaza, mine: mine, mineShared: mineShared, share: share, unshare: unshare, remove: remove,
     cleanRecord: cleanRecord, cardUrl: cardUrl
@@ -1178,6 +1244,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     n.id = typeof d.id === 'string' ? d.id : null; n.code = typeof d.code === 'string' && NET.CODE.test(d.code) ? d.code : null;
     if (n.mode === 'server' && !n.id) return null;
     n.seed = d.seed; n.rerolls = d.rerolls; n.picks = d.picks; n.alloc = d.alloc; n.rolledAt = typeof d.rolledAt === 'string' ? d.rolledAt : null;
+    n.localId = n.mode === 'local' && typeof d.localId === 'string' && /^[a-z0-9]{8}$/.test(d.localId) ? d.localId : null;
     if (OW.checkRoll(chOf(n))) return null;
     n.phase = d.phase;
     if (n.phase === 'done' && !OW.evaluate(chOf(n)).ok) n.phase = 'build';
@@ -1188,6 +1255,56 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   var saveTimer = 0;
   function saveDraft() { clearTimeout(saveTimer); lsSet(DRAFT_KEY, JSON.stringify(draft)); }
   function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 300); }
+  // 现在的草稿能不能直接换掉：完成的卡已经存好（正式卡在服务器、练习卡在练习卡列表），掷过骰的正式卡能在“我的角色”里继续
+  function draftSafeToReplace() { return !draftHasWork() || draft.phase === 'done' || (draft.phase === 'build' && draft.mode === 'server'); }
+
+  // ---------- 练习卡：只存在这个浏览器里，“我的角色”里能找到 ----------
+  var PRACTICE_KEY = 'ow-practice-v3', PRACTICE_MAX = 20;
+  function newLocalId() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; for (var i = 0; i < 8; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+  function readPractice() {
+    var list;
+    try { list = JSON.parse(lsGet(PRACTICE_KEY)); } catch (e) { list = null; }
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (x) { return x && typeof x.id === 'string' && /^[a-z0-9]{8}$/.test(x.id) && x.ch && OW.evaluate(x.ch).ok; });
+  }
+  function writePractice(list) { lsSet(PRACTICE_KEY, JSON.stringify(list.slice(0, PRACTICE_MAX))); }
+  function practiceById(id) { return readPractice().filter(function (x) { return x.id === id; })[0] || null; }
+  // 把草稿里完成的练习卡存进列表（已有就原地更新）
+  function archivePractice(d) {
+    if (!d.localId) d.localId = newLocalId();
+    var list = readPractice(), entry = { id: d.localId, ch: JSON.parse(JSON.stringify(chOf(d))), rolledAt: d.rolledAt, finishedAt: new Date().toISOString() };
+    var at = -1;
+    list.forEach(function (x, i) { if (x.id === d.localId) at = i; });
+    if (at >= 0) { entry.finishedAt = list[at].finishedAt || entry.finishedAt; list[at] = entry; } else list.unshift(entry);
+    writePractice(list);
+  }
+  function updatePractice(item) {
+    writePractice(readPractice().map(function (x) { return x.id === item.id ? item : x; }));
+    if (draft.mode === 'local' && draft.localId === item.id) { draft.name = item.ch.name; draft.sub = item.ch.sub; draft.texts = item.ch.texts; saveDraft(); }
+  }
+  function removePractice(id) {
+    writePractice(readPractice().filter(function (x) { return x.id !== id; }));
+    if (draft.mode === 'local' && draft.localId === id) { draft = newDraft(); saveDraft(); }
+  }
+  // 用练习卡的规划和文字开一张新卡，正式掷骰（数值会重新掷）
+  function planFromPractice(ch) {
+    function go2() {
+      draft = newDraft();
+      draft.plan = OW.copyPlan(ch.plan); draft.name = ch.name; draft.sub = ch.sub; draft.texts = Object.assign(OW.emptyTexts(), ch.texts);
+      saveDraft(); go('#');
+      flash('已照练习卡填好规划和文字。点“掷骰”由服务器正式掷，数值会重新掷。', 'ok');
+    }
+    if (draftSafeToReplace()) { go2(); return; }
+    var d = openDialog({ title: '换成这套规划？', body: [p('“创建角色”里正在做的角色会被替换，还没掷骰的规划会丢失。')],
+      buttons: [{ label: '取消' }, { label: '换成这套规划', primary: true, onClick: function () { d.close(); go2(); } }] });
+  }
+  function practiceNote(ch) {
+    return h('div', { class: 'practice-note' },
+      p('这是练习卡：只存在这个浏览器里（“我的角色”里能找到），不能验证、不能分享，登录也不会把它变成正式卡。'),
+      NET.enabled() ? h('div', { class: 'practice-go' }, p('想要正式卡？用同一套规划由服务器重新掷一次：名字、种族、性别、档位和文字照搬，四项数值重新掷。', 'muted'),
+        h('button', { type: 'button', class: 'btn primary', 'data-k': 'to-real', text: '用这套规划正式掷骰', onclick: function () { planFromPractice(ch); } })) : null);
+  }
+
   function draftHasWork() {
     if (draft.phase !== 'plan') return true;
     var pl = draft.plan;
@@ -1200,6 +1317,8 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     var hs = location.hash || '';
     var m = /^#c\/([a-hjkmnp-z2-9]{10})$/.exec(hs);
     if (m && NET.enabled()) return { view: 'card', code: m[1] };
+    var pm = /^#p\/([a-z0-9]{8})$/.exec(hs);
+    if (pm) return { view: 'practice', code: pm[1] };
     if (hs === '#mine' && NET.enabled()) return { view: 'mine' };
     if (hs === '#cards' && NET.enabled()) return { view: 'cards' };
     return { view: 'make' };
@@ -1207,10 +1326,14 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   function route() {
     var r = parseHash();
     view = r.view; viewCode = r.code || null;
+    // 每次打开这几页都重新读一遍（在别处掷骰、分享之后不会看到旧的列表）
+    if (view === 'mine') mineState.list = null;
+    if (view === 'cards') plazaState.list = null;
+    if (view === 'card') cardState = { code: null };
     document.documentElement.setAttribute('data-view', view);
     ['make', 'mine', 'cards'].forEach(function (v) {
       var a = $('tab-' + v);
-      if (a) a.setAttribute('aria-current', v === view ? 'page' : 'false');
+      if (a) a.setAttribute('aria-current', v === (view === 'practice' ? 'mine' : view) ? 'page' : 'false');
     });
     render(true);
   }
@@ -1230,6 +1353,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     if (makeView) append(main, renderMake());
     else if (view === 'mine') append(main, renderMine());
     else if (view === 'cards') append(main, renderPlaza());
+    else if (view === 'practice') append(main, renderPracticeView(viewCode));
     else append(main, renderCardView(viewCode));
     renderFoot();
     if (fresh) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
@@ -1349,7 +1473,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   }
   function rollModeHint() {
     if (!NET.enabled()) return inArtifact ? '预览版在本地掷骰（练习卡，不能验证）。' : '在本地掷骰（练习卡，不能验证）。';
-    return NET.hasSession() ? '由服务器掷骰并记录，主持人可以用验证码核对。' : '正式掷骰要用 GitHub 登录；也可以先在本地练习。';
+    return '由服务器掷骰并记录，主持人可以用验证码核对。' + (NET.hasSession() ? '' : '不用登录，会自动给你一个游客身份。');
   }
   function pickSpecies(i) {
     var before = draft.plan.species;
@@ -1374,21 +1498,23 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     var err = OW.checkPlan(draft.plan);
     if (err) { flash(err, 'err'); return; }
     var summary = h('p', { class: 'dlg-sum', text: planSummary(draft.plan) });
-    if (NET.enabled() && !NET.hasSession()) {
-      var d = openDialog({ title: '掷骰', body: [
-        p('正式掷骰由服务器进行并记录，需要用 GitHub 登录。登录后回到这里再点一次掷骰，现在的规划会保留。'),
-        p('也可以先在本地练习：练习卡不能验证，也不能分享到展示广场。', 'muted'), summary],
-        buttons: [{ label: '取消' }, { label: '本地练习', key: 'practice', onClick: function () { d.close(); confirmRoll('local'); } },
-          { label: '用 GitHub 登录', primary: true, onClick: function () { saveDraft(); NET.login('#'); } }] });
-      return;
-    }
+    if (NET.enabled() && NET.githubExpired()) { askLoginOrGuest(summary); return; }
     confirmRoll(NET.enabled() ? 'server' : 'local');
+  }
+  // GitHub 登录过期了：重新登录，或者这次用游客身份
+  function askLoginOrGuest(summary) {
+    var d = openDialog({ title: 'GitHub 登录已过期', body: [
+      p('重新登录后再掷骰，卡会记在你的 GitHub 账号下。也可以这次用游客身份掷：卡先存在这个浏览器里，之后登录会自动归到账号下。'), summary || null],
+      buttons: [{ label: '取消' }, { label: '用游客身份掷骰', key: 'as-guest', onClick: function () { d.close(); NET.forgetExpired(); confirmRoll('server'); } },
+        { label: '用 GitHub 登录', primary: true, onClick: function () { saveDraft(); NET.login('#'); } }] });
   }
   function confirmRoll(mode) {
     var d = openDialog({ title: mode === 'server' ? '确定掷骰？' : '本地练习掷骰', body: [
       p('掷骰后种族、性别和四项档位就定下了。每项可以重掷一次，两次结果二选一。'),
       h('p', { class: 'dlg-sum', text: planSummary(draft.plan) }),
-      mode === 'local' ? p(NET.enabled() ? '这是练习卡：不会记录在服务器上，不能验证。' : '预览版只能在本地掷骰，结果不能验证。', 'muted') : null],
+      mode === 'server' && !NET.hasSession() ? p('你还没登录，会自动给你一个游客身份：同样由服务器掷骰、有验证码。卡存在这个浏览器里；以后用 GitHub 登录，会自动归到你的账号下。', 'muted') : null,
+      mode === 'server' && NET.isGuest() ? p('你现在是游客：卡存在这个浏览器里，用 GitHub 登录后会自动归到账号下。', 'muted') : null,
+      mode === 'local' ? p(NET.enabled() ? '这是练习卡：只存在这个浏览器里，登录也不会把它存进账号，不能验证、不能分享。想要正式卡，请先登录再掷骰。' : '预览版只能在本地掷骰，结果不能验证。', 'muted') : null],
       buttons: [{ label: '再想想' }, { label: '掷骰', primary: true, key: 'roll-go', onClick: function () { d.close(); doRoll(mode); } }] });
   }
   function enterBuild(mode, r) {
@@ -1405,7 +1531,8 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
       busy = false; enterBuild('server', r); flash('掷骰完成！', 'ok');
     }, function (e) {
       busy = false; render();
-      if (e.status === 401) { askLogin('登录已过期，请重新登录后再掷骰。', '#'); return; }
+      if (e.code === 'EXPIRED' || (e.status === 401 && NET.githubExpired())) { askLoginOrGuest(); return; }
+      if (e.code === 'GUEST_OFF') { askLogin(e.message, '#'); return; }
       flash(NET.errText(e), 'err');
     });
   }
@@ -1476,6 +1603,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
       h('h2', { text: '掷骰结果' }),
       p('每项可以重掷一次，两次结果选一个。然后用剩下的点数加点（' + OW.costHint() + '），或者换寿命。', 'hint'),
       h('div', { class: 'lockline' }, h('span', { class: 'lock', 'aria-hidden': 'true', text: '🔒' }), h('span', { text: planSummary(draft.plan) }), verifyBadge(draft.mode, draft.code)),
+      draft.mode === 'local' && NET.enabled() ? p('这是练习卡：数值只在这个浏览器里，登录也不会存进账号。完成后可以用同一套规划正式掷骰。', 'practice-line') : null,
       h('section', { class: 'sec' }, h('h3', { text: '基本信息' }), nameFields(true)),
       h('section', { class: 'sec' }, h('h3', { text: '四项天赋' }), rows),
       h('section', { class: 'sec' }, ageRow),
@@ -1497,7 +1625,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     busy = true; render(); flash('正在重掷…');
     NET.reroll(draft.id, i).then(function (r) { busy = false; apply(r.seed); }, function (e) {
       busy = false; render();
-      if (e.status === 401) { askLogin('登录已过期，请重新登录后再重掷。', '#'); return; }
+      if (e.status === 401 && NET.githubExpired()) { askLogin('登录已过期，请重新登录后再重掷。', '#'); return; }
       flash(NET.errText(e), 'err');
     });
   }
@@ -1535,11 +1663,11 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
       draft.name = c.name; draft.sub = c.sub; draft.texts = c.texts; draft.phase = 'done';
       saveDraft(); render(true);
     }
-    if (draft.mode === 'local') { done(); flash('完成！', 'ok'); return; }
+    if (draft.mode === 'local') { done(); archivePractice(draft); saveDraft(); flash('完成！练习卡已存在“我的角色”的练习卡一栏', 'ok'); return; }
     busy = true; render(); flash('正在提交，服务器会按规则核对一遍…');
     NET.finish(draft.id, c).then(function () { busy = false; done(); flash('完成！已记录在服务器上', 'ok'); }, function (e) {
       busy = false; render();
-      if (e.status === 401) { askLogin('登录已过期，请重新登录后再完成。', '#'); return; }
+      if (e.status === 401 && NET.githubExpired()) { askLogin('登录已过期，请重新登录后再完成。', '#'); return; }
       flash(NET.errText(e), 'err');
     });
   }
@@ -1552,7 +1680,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     var actions = sheetActions(ev.sheet, info, {
       edit: function () {
         openTextEditor(draft, function (v) {
-          var after = function () { draft.name = v.name; draft.sub = v.sub; draft.texts = v.texts; saveDraft(); render(); };
+          var after = function () { draft.name = v.name; draft.sub = v.sub; draft.texts = v.texts; if (draft.mode === 'local') archivePractice(draft); saveDraft(); render(); };
           if (draft.mode === 'local') { after(); return Promise.resolve(); }
           return NET.edit(draft.id, v.name, v.sub, v.texts).then(after);
         });
@@ -1561,7 +1689,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     });
     return h('div', { class: 'page' }, stepper(),
       h('h2', { text: '角色卡完成' }),
-      p(draft.mode === 'server' ? '服务器已经记下这张卡。把验证链接发给主持人，就能核对掷骰和重掷记录。' : '这是练习卡，只存在这个浏览器里。', 'hint'),
+      draft.mode === 'server' ? p('服务器已经记下这张卡。把验证链接发给主持人，就能核对掷骰和重掷记录。', 'hint') : practiceNote(chOf(draft)),
       renderSheet(ev.sheet, info), actions);
   }
 
@@ -1698,6 +1826,8 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
   function accountChip(back) {
     var me = NET.currentMe();
     if (!me) return null;
+    if (me.guest) return h('div', { class: 'acct' }, h('b', { text: '游客' }), h('span', { class: 'muted', text: '（只在这个浏览器）' }),
+      h('button', { type: 'button', class: 'btn small', text: '用 GitHub 登录', onclick: function () { saveDraft(); NET.login(back); } }));
     return h('div', { class: 'acct' }, me.avatar ? h('img', { src: me.avatar + (me.avatar.indexOf('?') < 0 ? '?s=44' : ''), alt: '', width: '22', height: '22', referrerpolicy: 'no-referrer' }) : null,
       h('b', { text: me.name }), h('button', { type: 'button', class: 'linkbtn', text: '退出登录', onclick: function () { NET.logout(); mineState.list = null; flash('已退出登录'); render(); } }));
   }
@@ -1710,8 +1840,14 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     }).catch(function (e) { mineState.loading = false; mineState.error = NET.errText(e); if (view === 'mine') render(); });
   }
   function renderMine() {
-    var head = [h('h2', { text: '我的角色' }), p('用服务器掷过的角色卡都在这里，换设备登录也能看到。没完成的卡每人最多保留 5 张。', 'hint')];
-    if (!NET.hasSession()) return h('div', { class: 'page wide' }, head, needLoginBox('登录后可以看到你掷过的所有角色卡。', '#mine'));
+    var head = [h('h2', { text: '我的角色' }), p('服务器掷的卡都在这里，没完成的最多保留 5 张。用 GitHub 登录的，换设备也能看到。', 'hint')];
+    if (!NET.hasSession()) {
+      return h('div', { class: 'page wide' }, head, h('div', { class: 'empty-box' },
+        p('还没有角色卡。去“创建角色”掷一张吧，不用登录。'),
+        h('div', { class: 'row-btns center' }, h('button', { type: 'button', class: 'btn primary', text: '去创建角色', onclick: function () { go('#'); } }),
+          h('button', { type: 'button', class: 'btn', text: '用 GitHub 登录', onclick: function () { saveDraft(); NET.login('#mine'); } })),
+        p('在别的设备上用 GitHub 掷过卡的话，登录后就能看到。', 'muted')), practiceSection());
+    }
     if (mineState.list === null && !mineState.error) { loadMine(); return h('div', { class: 'page wide' }, head, p('正在读取…', 'muted')); }
     if (mineState.error) return h('div', { class: 'page wide' }, head, p(mineState.error, 'err'), h('button', { type: 'button', class: 'btn', text: '重试', onclick: function () { mineState.error = null; render(); } }));
     var list = mineState.list;
@@ -1729,7 +1865,47 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     var doneBox = h('section', { class: 'sec' }, h('h3', { text: '已完成（' + done.length + '）' }),
       done.length ? h('div', { class: 'cc-grid' }, done.map(function (r) { return miniCard({ code: r.code, card: r.card, mine: true, owner: null, isPublic: r.public, date: r.finishedAt }); }))
         : p('还没有完成的角色卡。去“创建角色”做一张吧。', 'muted'));
-    return h('div', { class: 'page wide' }, head, tools, rollBox, doneBox);
+    var me = NET.currentMe();
+    var guestNote = me && me.guest ? h('div', { class: 'practice-note guest-note' },
+      p('你现在是游客：这些卡由服务器记录、有验证码，但只能在这个浏览器里管理（清除浏览器数据或换设备就管不了了，验证链接一直有效）。用 GitHub 登录后，会自动归到你的账号下。')) : null;
+    return h('div', { class: 'page wide' }, head, tools, guestNote, rollBox, doneBox, practiceSection());
+  }
+  function practiceSection() {
+    var list = readPractice();
+    var cur = draft.mode === 'local' && draft.phase === 'build' ? draft : null;
+    if (!list.length && !cur) return null;
+    return h('section', { class: 'sec', id: 'practice-list' },
+      h('h3', { text: '这个浏览器里的练习卡（' + list.length + (cur ? ' 张完成、1 张没做完' : '') + '）' }),
+      p('练习卡只存在这个浏览器里（最多保留 ' + PRACTICE_MAX + ' 张），不能验证、不能分享，登录也不会存进账号。打开一张可以“用这套规划正式掷骰”。', 'sec-note'),
+      cur ? h('div', { class: 'mine-list' }, h('div', { class: 'mine-row' },
+        h('div', { class: 'mine-info' }, h('b', { text: cur.name.trim() || '（还没起名字）' }), h('span', { text: planSummary(cur.plan) }), h('span', { class: 'muted', text: '练习卡，还没完成' })),
+        h('div', { class: 'mine-btns' }, h('button', { type: 'button', class: 'btn primary', text: '继续', onclick: function () { go('#'); } })))) : null,
+      list.length ? h('div', { class: 'cc-grid' }, list.map(function (x) {
+        return miniCard({ href: '#p/' + x.id, card: OW.cardOf(OW.evaluate(x.ch).sheet), practice: true, date: x.finishedAt });
+      })) : null);
+  }
+  // 练习卡页面（#p/编号）
+  function renderPracticeView(id) {
+    var item = practiceById(id);
+    var head = h('h2', { text: '练习卡' });
+    if (!item) return h('div', { class: 'page' }, head, p('找不到这张练习卡。练习卡只存在当初做它的那个浏览器里，也可能已经删掉了。', 'err'));
+    var sheet = OW.evaluate(item.ch).sheet;
+    var info = { mode: 'local', rolledAt: item.rolledAt, finishedAt: item.finishedAt };
+    var actions = sheetActions(sheet, info, {
+      edit: function () {
+        openTextEditor(item.ch, function (v) {
+          item.ch.name = v.name; item.ch.sub = v.sub; item.ch.texts = v.texts;
+          updatePractice(item); render();
+          return Promise.resolve();
+        });
+      },
+      remove: function () {
+        var d = openDialog({ title: '删除这张练习卡？', body: [p('删除后不能恢复。')], buttons: [{ label: '取消' }, { label: '删除', danger: true, onClick: function () {
+          d.close(); removePractice(id); flash('已删除'); go(NET.enabled() ? '#mine' : '#');
+        } }] });
+      }
+    });
+    return h('div', { class: 'page' }, head, practiceNote(item.ch), renderSheet(sheet, info), actions);
   }
   function continueCard(r) {
     function go2() {
@@ -1777,12 +1953,13 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     });
     var who = h('div', { class: 'cc-who' },
       it.owner ? (it.owner.avatar ? h('img', { src: it.owner.avatar + (it.owner.avatar.indexOf('?') < 0 ? '?s=40' : ''), alt: '', width: '20', height: '20', loading: 'lazy', referrerpolicy: 'no-referrer' }) : null) : null,
-      it.owner ? h('a', { href: 'https://github.com/' + encodeURIComponent(it.owner.name), target: '_blank', rel: 'noopener noreferrer', text: it.owner.name }) : null,
+      it.owner ? (it.owner.github ? h('a', { href: 'https://github.com/' + encodeURIComponent(it.owner.name), target: '_blank', rel: 'noopener noreferrer', text: it.owner.name }) : h('span', { class: 'cc-guest', text: it.owner.name })) : null,
       it.isPublic ? h('span', { class: 'cc-me', text: '已分享' }) : null,
+      it.practice ? h('span', { class: 'cc-me practice', text: '练习' }) : null,
       it.mine && it.owner ? h('span', { class: 'cc-me', text: '我的' }) : null,
       h('span', { class: 'cc-date', text: fmtTime(it.date).slice(0, 10) }));
     return h('article', { class: 'cc' },
-      h('h3', { class: 'cc-name' }, h('a', { href: '#c/' + it.code, text: c.name })),
+      h('h3', { class: 'cc-name' }, h('a', { href: it.href || '#c/' + it.code, text: c.name })),
       h('p', { class: 'cc-sub', text: c.species + (c.sub ? '（' + c.sub + '）' : '') + ' · ' + c.gender }),
       rows,
       h('div', { class: 'cc-foot' }, h('span', {}, '寿命 ', h('b', { text: c.age }), ' 年'), h('span', {}, '剩余 ', h('b', { text: c.left }), ' 点')),
@@ -1868,7 +2045,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     function start(notice) {
       NET.mineShared().then(function (shared) {
         if (shared.some(function (s) { return s.id === id; })) { d.body([p('这张卡已经在展示广场上了。')]); d.buttons([{ label: '关闭' }]); return; }
-        var pre = [notice ? p(notice, 'err') : null, p('要分享的是：' + card.name + '（' + card.species + '）。分享会公开显示你的 GitHub 用户名和头像。')];
+        var pre = [notice ? p(notice, 'err') : null, p('要分享的是：' + card.name + '（' + card.species + '）。' + (NET.isGuest() ? '你是游客，分享后显示为“游客”。' : '分享会公开显示你的 GitHub 用户名和头像。'))];
         if (shared.length < NET.MAX_SHARE) {
           d.body(pre.concat([p('你已分享 ' + shared.length + ' / ' + NET.MAX_SHARE + ' 张。', 'muted')]));
           d.buttons([{ label: '取消' }, { label: '分享这张', primary: true, key: 'share-go', onClick: function () { doShare(null); } }]);
@@ -2085,7 +2262,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     var msg;
     if (draft.phase === 'plan') msg = '现在的规划会清空。';
     else if (draft.phase === 'build') msg = draft.mode === 'server' ? '这张卡已经掷过骰，以后还能在“我的角色”里继续（没完成的卡每人最多保留 5 张）。' : '这张练习卡还没完成，新建后就没了。';
-    else msg = draft.mode === 'server' ? '这张卡已经存在服务器上，随时可以在“我的角色”里找到。' : '练习卡只存在这个浏览器里，新建后就没了，需要的话先保存图片。';
+    else msg = draft.mode === 'server' ? '这张卡已经存在服务器上，随时可以在“我的角色”里找到。' : '这张练习卡已经存在“我的角色”的练习卡一栏里。';
     var d = openDialog({ title: '新建角色？', body: [p(msg)], buttons: [{ label: '取消' }, { label: '新建', primary: true, key: 'new-go', onClick: function () { d.close(); reset(); } }] });
   }
 
@@ -2099,6 +2276,15 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     }
     if (draft.phase === 'plan') startRoll(); else if (draft.phase === 'build') startFinish();
   }
+  // 登录 GitHub 之前是游客的话：把游客身份下的卡归到账号里（断网没成功的，下次打开页面再试）
+  function tryMerge() {
+    NET.mergeGuest().then(function (r) {
+      if (!r) return;
+      mineState.list = null; plazaState.list = null; cardState.rec = undefined;
+      if (r.moved) flash('已把游客身份下的 ' + r.moved + ' 张卡归到你的 GitHub 账号' + (r.unshared ? '（展示广场每人最多 3 张，撤下了最早分享的 ' + r.unshared + ' 张）' : ''), 'ok');
+      render();
+    }, function (e) { flash('没能把游客的卡归到账号里：' + NET.errText(e), 'err'); });
+  }
   function boot(saved) {
     inArtifact = !!(window.claude && typeof window.claude.use === 'function');
     NET.setOffline(inArtifact);
@@ -2107,6 +2293,7 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
     }
     draft = validDraft(saved && saved.draft) || validDraft((function () { try { return JSON.parse(lsGet(DRAFT_KEY)); } catch (e) { return null; } })()) || newDraft();
     if (!NET.enabled() && draft.mode === 'server') draft = newDraft();   // 预览里不能继续服务器上的卡
+    if (draft.phase === 'done' && draft.mode === 'local' && (!draft.localId || !practiceById(draft.localId))) { archivePractice(draft); saveDraft(); }
     $('tabs').hidden = !NET.enabled();
     $('primary').addEventListener('click', onPrimary);
     $('new-card').addEventListener('click', newCard);
@@ -2118,8 +2305,9 @@ html:not([data-view="make"]) #primary, html:not([data-view="make"]) #new-card { 
       NET.loadMe().then(function (m) {
         flash(m ? '已登录：' + m.name + (view === 'make' && draft.phase === 'plan' ? '，可以掷骰了' : '') : '登录没有成功，请再试一次', m ? 'ok' : 'err');
         render();
+        if (m && !m.guest) tryMerge();
       }, function () { });
-    } else if (NET.enabled() && NET.hasSession()) NET.loadMe().then(function () { if (view !== 'make' || draft.phase === 'done') render(); }, function () { });
+    } else if (NET.enabled() && NET.hasSession()) NET.loadMe().then(function (m) { if (view !== 'make' || draft.phase === 'done') render(); if (m && !m.guest) tryMerge(); }, function () { });
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return { draft: draft }; });
   }
   document.addEventListener('keydown', function (e) {
